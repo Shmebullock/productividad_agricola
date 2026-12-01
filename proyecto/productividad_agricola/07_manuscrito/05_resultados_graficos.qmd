@@ -1,0 +1,45 @@
+# Resultados gráficos
+
+Las siguientes figuras fueron generadas en R a partir de la base final construida con el script 02. Se presentan como resultados descriptivos de la muestra analítica; no establecen relaciones causales ni prueban por sí solas significancia estadística.
+
+## 1. Distribución de identificadores por tamaño
+
+![Distribución de identificadores por tamaño. Frecuencia de identificadores clasificados por superficie total en pequeña, mediana y grande.](../04_graficos/01_distribucion_tamano.png){#fig-grafico-01 width="100%"}
+
+*Nota.* Frecuencia de identificadores clasificados por superficie total en pequeña, mediana y grande.
+
+## 2. Distribución de la superficie total
+
+![Distribución de la superficie total. Distribución de sup_ha (hectáreas). El eje horizontal presenta una transformación pseudologarítmica.](../04_graficos/02_distribucion_superficie.png){#fig-grafico-02 width="100%"}
+
+*Nota.* Distribución de sup_ha (hectáreas). El eje horizontal presenta una transformación pseudologarítmica.
+
+## 3. Distribución de la productividad monetaria
+
+![Distribución de la productividad monetaria. Distribución de productividad_usd_ha (USD/ha); eje horizontal pseudologarítmico.](../04_graficos/03_distribucion_productividad.png){#fig-grafico-03 width="100%"}
+
+*Nota.* Distribución de productividad_usd_ha (USD/ha); eje horizontal pseudologarítmico.
+
+## 4. Productividad monetaria según el tamaño
+
+![Productividad monetaria según el tamaño. Distribución y mediana de productividad monetaria para cada categoría de tamaño; eje vertical pseudologarítmico.](../04_graficos/04_productividad_por_tamano.png){#fig-grafico-04 width="100%"}
+
+*Nota.* Distribución y mediana de productividad monetaria para cada categoría de tamaño; eje vertical pseudologarítmico.
+
+## 5. Relación entre superficie total y productividad
+
+![Relación entre superficie total y productividad. Cada punto representa un identificador de la base analítica; la línea muestra una tendencia descriptiva, no causal.](../04_graficos/05_relacion_tamano_productividad.png){#fig-grafico-05 width="100%"}
+
+*Nota.* Cada punto representa un identificador de la base analítica; la línea muestra una tendencia descriptiva, no causal.
+
+## 6. Productividad mediana por categoría de tamaño
+
+![Productividad mediana por categoría de tamaño. Mediana de la productividad monetaria (USD/ha) por categoría de tamaño.](../04_graficos/06_productividad_mediana.png){#fig-grafico-06 width="100%"}
+
+*Nota.* Mediana de la productividad monetaria (USD/ha) por categoría de tamaño.
+
+## 7. Composición del valor agrícola por grupo y tamaño
+
+![Composición del valor agrícola por grupo y tamaño. Participación porcentual del valor estimado de los once grupos de productos dentro de cada categoría de tamaño.](../04_graficos/07_composicion_grupos.png){#fig-grafico-07 width="100%"}
+
+*Nota.* Participación porcentual del valor estimado de los once grupos de productos dentro de cada categoría de tamaño.

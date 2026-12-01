@@ -2,62 +2,222 @@
 
 ## Enfoque y diseño
 
-La investigación tendrá un enfoque cuantitativo, un diseño no experimental de corte transversal y un alcance descriptivo-correlacional. Se trabajará con los microdatos de la Encuesta de Superficie y Producción Agropecuaria Continua (ESPAC) 2025, elaborada por el Instituto Nacional de Estadística y Censos (INEC) [@inec2025]. El periodo de referencia corresponde a la información levantada en 2025 y la unidad de análisis es la unidad agropecuaria identificada por el código del cuestionario.
-
-El diseño es transversal porque las variables se observan en un solo periodo; no se sigue a las mismas unidades a lo largo del tiempo. El alcance es descriptivo-correlacional porque se busca caracterizar las diferencias de productividad entre categorías de tamaño y estimar la asociación entre superficie y productividad, sin manipular las variables ni atribuir relaciones causales.
+La investigación tiene un enfoque cuantitativo, un diseño no experimental de corte transversal y un alcance descriptivo-correlacional. Se utilizan los microdatos de la Encuesta de Superficie y Producción Agropecuaria Continua (ESPAC) 2025 [@inec2025] para caracterizar las diferencias de productividad económica entre unidades agrícolas de distinto tamaño y examinar la asociación entre ambas variables. La producción corresponde a 2025; su valoración monetaria se realiza con precios de referencia recopilados principalmente en 2026. El diseño no permite identificar efectos causales ni seguir a los mismos productores a lo largo del tiempo.
 
 ## Fuente de datos y unidad de análisis
 
-La ESPAC 2025 proporciona información sobre superficie, producción, uso del suelo y características generales de las unidades agropecuarias. Para este estudio se utilizan específicamente los módulos de cultivos transitorios, uso del suelo y características generales. Los registros de cultivo se vinculan con los terrenos mediante dos identificadores comunes: el código de la unidad agropecuaria y el número de terreno. Esta vinculación permite asociar cada cultivo con la superficie del terreno en el que se registró y evita sumar varias veces una misma superficie cuando un terreno alberga más de un cultivo.
+La ESPAC tiene como población objetivo los terrenos con actividad agropecuaria del Ecuador continental. Se emplean los módulos de cultivos transitorios (CTNAC), uso del suelo (SUNAC) y características generales (CGNAC). La unidad de análisis de esta investigación es la unidad de producción registrada por cuestionario, obtenida al agrupar sus registros de cultivo y terreno. El identificador no garantiza que se observe una explotación completa en todo el país ni que cada código corresponda a un productor distinto. La superficie de características generales comprende terrenos bajo una misma administración dentro de una provincia, dentro y fuera del segmento de muestreo [@inecguia2026; @inecmanual2025; @inecdiccg].
 
-El procesamiento inicial generó 11.904 registros de cultivo correspondientes a 6.678 unidades agropecuarias. Esas cifras corresponden a la base depurada que se utiliza en el análisis y pueden variar si se actualiza el proceso de revisión. La unidad de observación del análisis final es la unidad agropecuaria, no el registro de cultivo.
+**Tabla 1**
+
+*Módulos empleados en la construcción de las bases*
+
+| Módulo | Registros originales | Clave de vinculación |
+|---|---:|---|
+| CTNAC | 13.666 | Identificador, `ct_numt`, `ct_numl` |
+| SUNAC | 84.538 | Identificador, `su_numt` |
+| CGNAC | 38.228 | Identificador |
+
+*Nota.* Elaboración propia a partir de los archivos originales de ESPAC 2025. La línea de cultivo distingue registros dentro de un terreno; no se utiliza para unir SUNAC.
+
+El identificador se conserva como texto de 17 dígitos, distribuidos en provincia (2), cantón (2), parroquia (2), estrato (2), segmento (5) y cuestionario (4), según la guía de uso de bases [@inecguia2026, p. 12]. La revisión previa documentó la correspondencia de estrato, segmento y cuestionario; el cotejo territorial individual de cantón y parroquia permanece pendiente. La primera unión vincula CTNAC con SUNAC por identificador y número de terreno (`ct_numt = su_numt`); la segunda incorpora CGNAC por identificador. Ambas son relaciones de muchos a uno y conservan los 13.666 registros iniciales. Los scripts verifican la unicidad de las claves receptoras y la ausencia de superficies faltantes después del cruce.
+
+## Diseño muestral y alcance de la muestra
+
+La ESPAC combina un marco de áreas, con selección probabilística de segmentos, y un marco de lista [@inecguia2026; @inecmetodologia2026]. Los factores de expansión permiten estimaciones compatibles con el diseño de la encuesta en sus unidades y dominios correspondientes. Sin embargo, la agregación por cuestionario utilizada en esta investigación no dispone de un ponderador único validado.
+
+La variable `fact_exp_fin` se encuentra en CTNAC y SUNAC, pero no en CGNAC. La auditoría previa reportó 48 factores iguales a cero en cultivos y 1.527 en uso del suelo, así como 1.720 identificadores de la muestra final con más de un factor entre sus registros originales de cultivo. No se promedian, suman ni seleccionan arbitrariamente estos factores; tampoco se excluyen registros únicamente por tener peso cero. Se emplea un análisis no ponderado de la muestra depurada. Las frecuencias, medias y asociaciones describen las unidades seleccionadas, no constituyen estimaciones representativas de todos los agricultores ecuatorianos. La inferencia poblacional requeriría justificar pesos al nivel agregado, dominios y estimación de varianza bajo el diseño.
 
 ## Variables
 
-### Variable dependiente: productividad económica por hectárea
+### Variable dependiente: productividad económica estimada por hectárea
 
-La variable dependiente es la productividad económica, expresada en dólares por hectárea. Se calcula como el valor bruto de la producción de cultivos transitorios dividido entre la superficie física de los terrenos vinculados a esos cultivos:
+La productividad económica se define como el valor bruto estimado de la producción de cultivos transitorios por hectárea de superficie física vinculada a dichos cultivos. Para cada unidad $i$ se calcula:
 
-```text
-P_i = (suma de Q_ij × p_j) / S_i
-```
+$$VBP_i=\sum_j Q_{ij}p_j, \qquad P_i=\frac{VBP_i}{S_i}$$
 
-donde `P_i` es la productividad de la unidad `i`, `Q_ij` es la cantidad producida del cultivo `j` en toneladas, `p_j` es el precio de referencia del cultivo `j` en dólares por tonelada y `S_i` es la superficie física, en hectáreas, de los terrenos vinculados a cultivos transitorios de la unidad `i`.
+Donde $Q_{ij}$ es la producción en toneladas del registro de cultivo $j$, $p_j$ es el precio ajustado de referencia en USD/t y $S_i$ es la superficie física en hectáreas de los terrenos vinculados al sistema transitorio. El numerador suma los registros conservados; el denominador cuenta una sola vez cada terreno, aunque tenga varios cultivos o ciclos. En la base procesada, `valor_total_explotacion_usd` representa únicamente el VBP de los cultivos transitorios conservados y `productividad_usd_ha` representa el cociente anterior. No se miden ingresos efectivos por ventas, utilidad, rentabilidad ni eficiencia técnica.
 
-El valor bruto de la producción se obtiene multiplicando las toneladas producidas de cada cultivo por su precio de referencia y sumando los resultados por unidad. El denominador incluye los terrenos registrados con cultivos transitorios y también los terrenos en barbecho, porque el barbecho forma parte de la superficie vinculada a ese sistema productivo. No se suman las superficies repetidas cuando un mismo terreno tiene varios cultivos. El indicador mide valor bruto por hectárea, no ingreso neto ni rentabilidad, pues no descuenta costos.
+### Variable independiente: tamaño de la unidad agrícola
 
-### Variable independiente: tamaño de la explotación
+Se utiliza `sup_ha`, superficie total registrada en CGNAC, expresada en hectáreas. No equivale necesariamente a la superficie dedicada a cultivos transitorios. La revisión de la conversión de `cg_superficie` considera la unidad de medida registrada: hectáreas, cuadras (0,7056 ha) y metros cuadrados (0,0001 ha) [@inecdiccg]. Para el análisis descriptivo se mantienen los umbrales operativos del proyecto:
 
-La variable independiente principal es la superficie total de la unidad agropecuaria, medida en hectáreas. Para la comparación descriptiva, las unidades se clasifican en tres categorías con umbrales operativos:
+**Tabla 2**
 
-| Categoría | Superficie total |
-|---|---:|
-| Pequeña | más de 0 y hasta 10 ha |
-| Mediana | más de 10 y hasta 50 ha |
-| Grande | más de 50 ha |
+*Categorías de tamaño de la muestra histórica*
 
-Los umbrales son criterios operativos del estudio y no una clasificación normativa oficial. Se utilizan para ordenar la presentación descriptiva y para explorar diferencias entre segmentos; en los modelos econométricos se emplea la superficie continua, lo que evita depender de los cortes.
+| Categoría | Superficie total | Unidades |
+|---|---|---:|
+| Pequeña | Mayor que 0 y hasta 10 ha | 5.482 |
+| Mediana | Mayor que 10 y hasta 50 ha | 929 |
+| Grande | Mayor que 50 ha | 267 |
+| Total | | 6.678 |
 
-### Variables de contexto y control
+*Nota.* Elaboración propia. Los cortes son criterios del estudio, no una clasificación oficial del INEC. Se conserva `grupo1`, con los intervalos originales de la encuesta, como referencia. En las regresiones se utiliza la superficie continua.
 
-Además de la superficie, la base contiene la provincia de la unidad y variables de uso del suelo que permiten describir el contexto productivo. Estas variables se utilizarán con fines descriptivos y, cuando la disponibilidad de datos lo permita, como controles en las estimaciones. El estudio no pretende construir un modelo exhaustivo de determinantes de la productividad, por lo que la selección de controles se limitará a las variables disponibles en la encuesta y se documentará en los resultados.
+### Variables de contexto
+
+Se conservan la provincia, número de terrenos, número de registros de cultivo, número de cultivos distintos y categoría de tamaño. Riego, fertilización, capital y empleo no se han incorporado como controles en los modelos disponibles; por ello no se atribuye a las estimaciones un ajuste por estos determinantes.
 
 ## Procedimiento de depuración y construcción de la base
 
-El procesamiento se organiza en dos etapas. La primera construye una base de cultivos con una fila por registro de cultivo y su precio de referencia; la segunda agrega la información por unidad agropecuaria y calcula la productividad. Ambas etapas se implementan en scripts reproducibles y dejan registros auditables de las decisiones tomadas.
+El procesamiento se organiza en dos etapas mediante `01_crear_base_cultivos.R` y `02_crear_base_unidades.R`. La primera vincula los módulos, depura los registros y asigna precios; la segunda agrega por identificador y recupera las superficies físicas desde las bases originales. Se conservan los archivos crudos y la bitácora `00_exclusiones_estructurales.csv`.
 
-La depuración incluye los siguientes criterios:
+**Tabla 3**
 
-- **Revisión de consistencia:** se excluyen 200 cuestionarios con usos del suelo incompatibles, superficie cultivada mayor que la superficie del terreno o ausencia de producción pese a registrar cosecha. La lista de exclusiones se conserva como bitácora de auditoría.
-- **Producto no identificable:** se excluyen las unidades cuyo producto se registra como "Otros transitorios", porque no es posible asignarles un precio de referencia. El código 592 se conserva porque corresponde a maní en cáscara.
-- **Barbecho:** los terrenos en barbecho se mantienen en el denominador de la superficie vinculada a cultivos transitorios. Esta decisión evita subestimar la superficie de las unidades que rotan cultivos y es consistente con el criterio de medición adoptado.
-- **Superficies repetidas:** la superficie de un terreno se cuenta una sola vez, aunque en él se registren varios cultivos.
-- **Valores extremos:** no se eliminan observaciones por presentar valores altos de productividad. Algunos de esos valores son compatibles con horticultura intensiva, como el tomate bajo invernadero, y pueden representar condiciones reales de producción. Para reducir su influencia se utilizarán medianas, transformaciones logarítmicas y estimadores robustos, y se reportarán análisis de sensibilidad.
+*Secuencia de depuración de la muestra histórica*
 
-## Precios de referencia
+| Etapa | Registros de cultivo | Identificadores |
+|---|---:|---:|
+| Original y después de unir | 13.666 | 7.458 |
+| Después de exclusiones estructurales | 13.234 | 7.258 |
+| Producción y cosecha positivas | 11.914 | 6.683 |
+| Sin unidades con Otros transitorios | 11.904 | 6.678 |
 
-El valor de la producción se construye con un catálogo de precios de referencia en dólares por tonelada. El catálogo combina precios observados al productor, precios derivados de información mayorista con un margen supuesto y estimaciones por equivalencia cuando no se dispone de un precio específico. Cada registro conserva la fuente y el tipo de precio utilizado.
+*Nota.* Elaboración propia con los microdatos de ESPAC 2025 y la bitácora histórica. Los conteos no dependen de los precios mientras se conserve la cobertura y la regla de depuración.
 
-El uso de precios de referencia introduce un margen de error en la variable dependiente. Para evaluar su influencia, se realizarán análisis de sensibilidad que comparen los resultados principales con especificaciones alternativas y se documentarán los supuestos del catálogo. Los resultados se interpretarán como una aproximación al valor económico de la producción, no como una medición exacta de los ingresos de los productores.
+La bitácora registra 200 cuestionarios excluidos: 108 por superficie cultivada superior a la del terreno, 91 por uso del suelo incompatible con el criterio aplicado y uno por ausencia de producción pese a registrar cosecha. La exclusión se aplica al cuestionario completo, no únicamente al registro problemático. Esta regla permite reproducir la muestra histórica, pero puede retirar cultivos válidos. La auditoría anterior reportó 32 alertas adicionales en 24 identificadores antes de la selección final; su presencia no implica automáticamente errores físicos, pues pueden intervenir diferencias de medición. Se mantiene la regla histórica para preservar la comparabilidad y se plantea contrastarla con exclusión estricta, sin exclusión por exceso de superficie y exclusión individual del registro. No se presenta la regla histórica como la única válida.
 
+Se retiran los registros sin producción o superficie cosechada positiva. Este filtro excluye del numerador los cultivos sin producción valorable, incluidos los periodos en que no hubo cosecha; una interrupción temporal de siembra no equivale a abandono definitivo. No existe una categoría separada en la bitácora que permita cuantificar la exclusión por temporadas. Se excluyen además cinco cuestionarios con registros elegibles de «Otros transitorios», por no disponer de un producto identificable para asignar precio; el código 592, maní en cáscara, se conserva. No se eliminan automáticamente valores extremos de productividad.
 
+### Superficie física y tratamiento del barbecho
+
+La producción transitoria se refiere al periodo anual, mientras que el uso del suelo se registra al momento de la entrevista [@inecmanual2025, pp. 48, 79]. Un terreno cosechado durante el año puede encontrarse en descanso temporal en la fecha de observación y volver a sembrarse en otra temporada. Por esta razón, el segundo script recupera los terrenos vinculados a registros originales de CTNAC de los identificadores conservados, incluidos registros sin cosecha positiva, y selecciona los clasificados en SUNAC como TRANSITORIO o BARBECHO. Cada combinación de identificador y terreno se suma una sola vez mediante `su_k202ha`. No se incorpora todo el barbecho de la unidad indiscriminadamente.
+
+**Tabla 4**
+
+*Superficie física vinculada al sistema transitorio*
+
+| Uso del suelo | Terrenos únicos | Hectáreas |
+|---|---:|---:|
+| Transitorio | 4.825 | 12.771,20 |
+| Barbecho | 4.376 | 19.467,95 |
+| Total | 9.201 | 32.239,15 |
+
+*Nota.* Cifras de la auditoría histórica. El barbecho representa el 60,39 % de la superficie considerada.
+
+La inclusión del barbecho responde a la definición de productividad por superficie física del sistema, no a una afirmación de que todos los terrenos en descanso produjeron durante el año. La muestra final exige al menos un cultivo válido; por ello tampoco representa todas las unidades temporalmente inactivas. La importancia cuantitativa del barbecho obliga a contrastar el indicador con otras definiciones del denominador.
+
+## Metodología para la estimación y estandarización de precios agrícolas
+
+### Identificación y recopilación de precios comerciales
+
+Para la valoración económica de los cultivos transitorios registrados en la Encuesta de Superficie y Producción Agropecuaria Continua (ESPAC 2025), se desarrolló un procedimiento de estimación de precios agrícolas basado en información secundaria, estandarización de unidades comerciales y aplicación de factores de ajuste sustentados en investigaciones sobre márgenes de comercialización.
+
+Inicialmente, se identificaron 70 productos y presentaciones agrícolas correspondientes a los cultivos transitorios incluidos en la base de datos. Posteriormente, se recopilaron precios comerciales de referencia mediante la consulta de establecimientos de distribución de alimentos en Ecuador, incluyendo cadenas de supermercados, tiendas especializadas y plataformas digitales de comercialización. Entre las principales fuentes consultadas se encuentran Tía, Coral Hipermercados, Mi Comisariato, Santa María y La Pradera.
+
+Los precios fueron seleccionados considerando la correspondencia entre el producto identificado en la ESPAC y su presentación comercial disponible. Cuando no se encontraron cotizaciones exactas, se emplearon referencias de productos equivalentes y estimaciones comerciales fundamentadas en sus características físicas y de presentación.
+
+La información comercial corresponde principalmente a cotizaciones consultadas durante 2026. En consecuencia, estos valores se utilizaron como precios de referencia para construir una valoración monetaria estandarizada de la producción agrícola registrada en 2025, sin considerarlos precios históricos observados de dicho año.
+
+### Clasificación de los productos agrícolas
+
+Con el propósito de establecer criterios uniformes de valoración, los 70 productos se clasificaron en 11 categorías agrícolas, considerando sus características productivas, naturaleza comercial y semejanzas en sus procesos de distribución.
+
+Las categorías establecidas fueron: hortalizas de hoja, tallo y flor; hortalizas de fruto; bulbos; raíces y tubérculos; cereales y pseudocereales secos; leguminosas secas; leguminosas tiernas; oleaginosas; maíz tierno; plantas aromáticas y especiales; y cultivos industriales.
+
+Esta agrupación permitió establecer un sistema de ajuste diferenciado por categoría, mediante el cual todos los productos pertenecientes a un mismo grupo reciben un coeficiente común. La clasificación constituye una decisión metodológica orientada a homogeneizar el tratamiento de los precios y facilitar la comparación económica entre productos agrícolas de distintas características.
+
+### Estandarización de unidades comerciales
+
+Los precios recopilados se encontraban expresados en diferentes unidades de comercialización, tales como kilogramos, gramos, libras, fundas, atados, mallas y unidades individuales. Por esta razón, se efectuó un proceso de conversión a dólares estadounidenses por tonelada métrica (USD/t), estableciendo una unidad monetaria homogénea para todos los productos.
+
+La conversión se realizó mediante la siguiente expresión:
+
+$$P^c_{it}=\frac{P^c_i}{W_i}\times 1000$$
+
+Donde Pᶜᵢₜ representa el precio comercial estandarizado del producto i en USD/t; Pᶜᵢ, el precio comercial del producto i en dólares por presentación; Wᵢ, el peso en kilogramos correspondiente a la presentación comercial; y 1000, la constante de conversión de kilogramos a toneladas métricas.
+
+Para los productos comercializados mediante unidades sin un peso específico declarado, se asignaron pesos aproximados según las características de la presentación y el tipo de producto. Este procedimiento permitió expresar todos los precios bajo una unidad de medida común, conservando la diferenciación entre productos y presentaciones agrícolas.
+
+### Fundamentación de los factores de ajuste comercial
+
+La estimación de precios agrícolas ajustados se fundamentó en el enfoque de márgenes de comercialización, utilizado en economía agrícola para estudiar las diferencias entre los precios recibidos por los productores y aquellos registrados en los distintos eslabones de distribución.
+
+Este enfoque considera que el precio de un producto puede incrementarse a medida que intervienen actividades de transporte, almacenamiento, clasificación, acondicionamiento y comercialización. Por tanto, la participación económica del productor puede expresarse mediante una relación proporcional entre el precio recibido en la explotación agrícola y el precio registrado en una etapa posterior de comercialización.
+
+Para la selección de los coeficientes se recurrió a estudios académicos que proporcionan porcentajes de participación del productor o información monetaria sobre precios en los diferentes eslabones comerciales.
+
+Como principal referencia se utilizó la investigación de @carrion2012, Ecuador rural del siglo XXI: Soberanía alimentaria, inversión pública y política agraria, que presenta información del Ministerio de Agricultura, Ganadería, Acuacultura y Pesca (MAGAP) sobre el porcentaje del precio mayorista recibido por los productores de diferentes cultivos en Ecuador.
+
+De esta publicación se adoptaron los coeficientes correspondientes a tomate, cebolla, yuca, maíz duro seco, fréjol seco y choclo, utilizados como productos representativos de seis categorías agrícolas.
+
+Para las cinco categorías restantes se seleccionaron investigaciones científicas internacionales que examinan las cadenas de comercialización de cultivos representativos. @fangasan2009 analizaron los precios y márgenes comerciales de la lechuga en Filipinas; @thakur2023 estudiaron los canales de comercialización de arveja tierna en India; @painkra2023 evaluaron la comercialización del maní; @verma2015 investigaron la comercialización de semillas de cilantro; y @parimala2021 analizaron los márgenes comerciales del tabaco.
+
+Los coeficientes seleccionados proceden de porcentajes publicados directamente en las investigaciones o de relaciones obtenidas a partir de los precios al productor y mayoristas reportados por sus autores. En este último caso, se utilizaron exclusivamente los datos secundarios contenidos en las publicaciones, sin efectuar levantamientos de información primaria.
+
+La adopción de un coeficiente único por categoría se estableció como criterio de estandarización de la investigación, tomando como referencia un cultivo representativo para cada grupo agrícola.
+
+### Determinación de los factores de ajuste por categoría
+
+A partir de la revisión bibliográfica se establecieron 11 factores de ajuste comercial. La selección priorizó investigaciones realizadas en Ecuador y se complementó con artículos científicos internacionales para aquellas categorías que no contaban con información nacional suficiente.
+
+**Tabla 5**
+
+*Factores de ajuste comercial adoptados para los productos agrícolas*
+
+| Categoría agrícola | Producto de referencia | Factor | Procedencia bibliográfica |
+| --- | --- | --- | --- |
+| Hortalizas de hoja, tallo y flor | Lechuga | 0,79 | [@fangasan2009] |
+| Hortalizas de fruto | Tomate | 0,74 | [@carrion2012] |
+| Bulbos | Cebolla | 0,65 | [@carrion2012] |
+| Raíces y tubérculos | Yuca | 0,71 | [@carrion2012] |
+| Cereales y pseudocereales secos | Maíz duro seco | 0,24 | [@carrion2012] |
+| Leguminosas secas | Fréjol seco | 0,76 | [@carrion2012] |
+| Leguminosas tiernas | Arveja tierna | 0,78 | [@thakur2023] |
+| Oleaginosas | Maní | 0,85 | [@painkra2023] |
+| Maíz tierno | Choclo | 0,43 | [@carrion2012] |
+| Plantas aromáticas y especiales | Cilantro en semilla | 0,83 | [@verma2015] |
+| Cultivos industriales | Tabaco | 0,70 | [@parimala2021] |
+
+*Nota.* Los factores corresponden a coeficientes estandarizados adoptados a partir de investigaciones sobre comercialización de productos agrícolas. Los valores de @carrion2012 proceden de porcentajes publicados para productos ecuatorianos, mientras que los coeficientes de los cinco artículos internacionales se derivan de las relaciones entre precios reportadas en sus respectivos canales comerciales. La asignación de cada factor al conjunto de productos de su categoría constituye una decisión metodológica de esta investigación.
+
+### Procedimiento de ajuste de precios
+
+Una vez expresados los precios comerciales en USD/t, se aplicó el coeficiente correspondiente a cada categoría agrícola. Este procedimiento se efectuó mediante una relación multiplicativa entre el precio estandarizado y el factor seleccionado a partir de la literatura.
+
+La expresión utilizada fue:
+
+$$P^a_{it}=P^c_{it}F_g$$
+
+Donde Pᵃᵢₜ representa el precio agrícola ajustado del producto i en USD/t; Pᶜᵢₜ, el precio comercial estandarizado del producto i en USD/t; y Fg, el factor de ajuste comercial asignado a la categoría agrícola g.
+
+Cada factor representa una proporción del precio comercial de referencia que se adopta para estimar el valor del producto en una etapa anterior de la cadena de comercialización.
+
+Los coeficientes se mantuvieron constantes dentro de cada categoría, independientemente de las diferencias particulares entre productos, con el propósito de establecer un criterio uniforme de ajuste comercial. De esta manera, todos los cultivos pertenecientes a una misma agrupación recibieron el mismo tratamiento metodológico.
+
+Debido a que los coeficientes bibliográficos se fundamentan principalmente en relaciones entre precios al productor y mayoristas, mientras que las cotizaciones recopiladas proceden de establecimientos de venta al público, el procedimiento se definió como una estimación de precios agrícolas de referencia mediante factores estandarizados de ajuste comercial. Esta denominación distingue los valores obtenidos de los precios efectivamente observados al productor.
+
+Finalmente, los precios ajustados se expresaron en dólares estadounidenses por tonelada métrica, manteniendo una unidad monetaria homogénea para los 70 productos agrícolas considerados.
+
+### Validación del catálogo y alcance de la valoración
+
+El archivo `ESPAC_2025_Precios_70_Productos_y_Factores.xlsx` contiene 70 claves de producto y 11 grupos. El cruce normalizado con la base histórica cubre todos los registros de cultivo, sin claves duplicadas en el catálogo. Se comprobó la multiplicación del precio estandarizado por el factor de grupo en las 70 filas. La columna de conteos del catálogo suma 11.907, frente a los 11.904 registros de la base depurada: arveja tierna en vaina, maíz duro seco en grano y maíz suave seco en mazorca presentan un registro adicional cada uno en el Excel. Se utilizan los conteos de los microdatos, no los del catálogo, para construir la muestra.
+
+Los precios finales son estimaciones ajustadas; las cotizaciones comerciales de partida pueden ser directas o aproximadas por equivalencia. El Excel no identifica individualmente el establecimiento, la fecha, el enlace ni el carácter observado o estimado de cada cotización. Por ello, la comprobación aritmética y de cobertura no certifica su procedencia individual. Tampoco certifica la correspondencia física entre presentaciones: por ejemplo, el arroz pilado, la avena procesada y el maní tostado pueden no coincidir con el producto agrícola registrado. Los factores comerciales no sustituyen conversiones físicas de pelado, desgrane o procesamiento. La transferencia de coeficientes de otros años, países y canales comerciales constituye un supuesto de valoración, no una medición directa del precio al productor. La verificación de las tablas originales de las once relaciones y de las cotizaciones individuales queda pendiente.
+
+## Estrategia de análisis y sensibilidad
+
+El análisis descriptivo caracteriza la distribución de superficie y productividad mediante frecuencias, medias y medianas por tamaño. Se propone evaluar la asociación con la superficie continua mediante las especificaciones exploratorias:
+
+$$\ln P_i=\alpha+\beta\ln A_i+\varepsilon_i$$
+
+$$\ln P_i=\alpha+\beta_1\ln A_i+\beta_2(\ln A_i)^2+\varepsilon_i$$
+
+Donde $A_i$ es la superficie total registrada. Las transformaciones se aplican a valores positivos. El término cuadrático permite examinar una posible no linealidad; un mayor ajuste no demuestra por sí solo una relación en U. Para sostenerla se requiere comprobar el sentido de las pendientes y que el punto de giro se encuentre dentro del soporte de los datos. Las diferencias en composición de cultivos, precios y uso de la tierra pueden explicar parte de la asociación; no se interpretan como efectos causales.
+
+**Tabla 6**
+
+*Contrastes de sensibilidad de la relación tamaño-productividad*
+
+| Dimensión | Escenarios de comparación |
+|---|---|
+| Superficie | Con barbecho; sin barbecho sobre las mismas unidades; sin barbecho con numerador restringido a terrenos transitorios; superficie cosechada acumulada. |
+| Precios | Catálogo ajustado; variación diferenciada de los factores por grupo y de los pesos aproximados; reducción del 20 % en cereales secos como escenario ilustrativo. |
+| Exclusiones | Regla histórica; exclusión estricta por exceso de superficie; sin exclusión por exceso; exclusión individual del registro problemático. |
+| Valores extremos | Muestra completa frente a exclusión del 1 % superior de productividad. |
+| Tamaño | Cortes 10/50 ha frente a 5/20 y 5/50 ha; superficie continua en regresiones. |
+
+*Nota.* Los escenarios constituyen verificaciones de robustez, no intervalos de confianza. Las variaciones uniformes de todos los precios solo desplazan el intercepto de una regresión logarítmica con intercepto y no modifican su pendiente, salvo efectos de redondeo o cambios de muestra; por ello se priorizan cambios relativos entre categorías.
+
+La auditoría anterior reportó contrastes con el catálogo histórico; sus coeficientes y cifras monetarias no se trasladan automáticamente al nuevo catálogo. Los scripts del ZIP original todavía leen el esquema anterior de seis columnas y sus etiquetas de procedencia. Antes de presentar resultados definitivos se debe adaptar la lectura a las nueve columnas del nuevo Excel, verificar la correspondencia de claves y presentaciones, regenerar las dos bases procesadas y ejecutar los contrastes. Los resultados se limitarán a la muestra seleccionada y al concepto de productividad económica estimada utilizado. No se afirma que las pruebas pendientes ya se hayan ejecutado.

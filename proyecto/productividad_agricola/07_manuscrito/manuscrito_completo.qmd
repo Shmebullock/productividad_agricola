@@ -6,6 +6,7 @@ csl: ../06_referencias/apa.csl
 nocite: "@*"
 suppress-bibliography: false
 number-sections: true
+lang: es
 toc: true
 toc-depth: 2
 format:
@@ -14,10 +15,9 @@ format:
     embed-resources: true
     toc: true
     toc-depth: 2
+    toc-location: right
     number-sections: true
 ---
-
-{{< include ../index.qmd >}}
 
 {{< include 01_introduccion.qmd >}}
 
@@ -26,6 +26,10 @@ format:
 {{< include 03_marco_teorico.qmd >}}
 
 {{< include 04_metodologia.qmd >}}
+
+{{< include 05_resultados_graficos.qmd >}}
+
+{{< include 05_discusion_conclusiones.qmd >}}
 
 # Referencias {.unnumbered}
 
