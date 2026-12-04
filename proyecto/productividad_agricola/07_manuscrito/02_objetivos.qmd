@@ -6,9 +6,8 @@ Analizar la relación entre el tamaño de las unidades agropecuarias y la produc
 
 ## Objetivos específicos
 
-1. Describir las diferencias en la productividad económica —valor bruto de producción por hectárea— entre las unidades agropecuarias pequeñas, medianas y grandes dedicadas a cultivos transitorios.
-2. Estimar la asociación entre la superficie total de la unidad y la productividad económica mediante especificaciones lineales y no lineales, con transformaciones logarítmicas cuando corresponda.
-3. Contrastar la hipótesis de la relación inversa entre tamaño y productividad y explorar la posible existencia de relaciones no lineales.
+1. Caracterizar la productividad económica de los cultivos transitorios según el tamaño de las unidades agropecuarias en Ecuador durante 2025, mediante estadísticas descriptivas y representaciones gráficas, para identificar las diferencias en el valor bruto de producción por hectárea entre las pequeñas, medianas y grandes unidades agropecuarias.
+2. Estimar la relación entre el tamaño de las unidades agropecuarias y la productividad económica de los cultivos transitorios en Ecuador durante 2025, mediante modelos econométricos lineales y no lineales, para determinar la dirección y magnitud de dicha asociación y contrastar la hipótesis de la relación inversa entre tamaño y productividad.
 
 ## Hipótesis
 

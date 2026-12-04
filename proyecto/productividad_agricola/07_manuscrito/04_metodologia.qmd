@@ -57,11 +57,37 @@ Se utiliza `sup_ha`, superficie total registrada en CGNAC, expresada en hectáre
 
 ### Variables de contexto
 
-Se conservan la provincia, número de terrenos, número de registros de cultivo, número de cultivos distintos y categoría de tamaño. Riego, fertilización, capital y empleo no se han incorporado como controles en los modelos disponibles; por ello no se atribuye a las estimaciones un ajuste por estos determinantes.
+Se conservan la provincia, número de terrenos, número de registros de cultivo, número de cultivos distintos y categoría de tamaño. El nivel educativo, el riego y la fertilización se incorporan en la base final como variables de control para una etapa econométrica posterior. Capital y empleo no se han incorporado. Por el momento no se dispone de estimaciones ajustadas por estas variables.
+
+### Variables de control
+
+Se incorporan tres variables de control que permiten caracterizar las diferencias en el nivel de instrucción formal de la persona productora o responsable y en el uso de prácticas agrícolas entre unidades de distinto tamaño. Su inclusión en la base final prepara el análisis de asociación para una etapa posterior; no implica que ya se haya estimado un modelo econométrico con controles.
+
+**Nivel educativo.** Se utiliza exclusivamente la variable `instruccion` del módulo CGNAC, vinculada a cada unidad mediante el identificador del cuestionario. Se recodifica el nivel de instrucción formal en la variable `nivel_educativo`, de naturaleza cualitativa ordinal. El código original 7 (ninguna) se transforma en 0; los códigos 1 (primaria), 2 (secundaria), 3 (superior) y 4 (posgrado) conservan su valor. El código 9 (no informa) y las respuestas vacías se registran como datos faltantes (`NA`). Los códigos representan categorías ordenadas y no años de escolaridad ni distancias equivalentes entre niveles.
+
+**Uso de riego.** Se utiliza la variable `ct_riego` del módulo CTNAC, registrada por cultivo. Las respuestas afirmativas (1 o «Sí») se recodifican como 1 y las negativas (2 o «No») como 0. Para obtener la variable `riego` al nivel del cuestionario, se agrupan únicamente los registros de cultivos transitorios conservados en la base depurada. Se asigna 1 cuando al menos uno de estos registros declara utilizar riego y 0 cuando todos presentan una respuesta negativa conocida. Si no existe ninguna respuesta afirmativa y al menos una respuesta es faltante, se conserva `NA`. La variable mide el uso declarado de riego en al menos un cultivo analizado, no la disponibilidad de infraestructura, la proporción de superficie regada ni el uso de riego en todos los cultivos.
+
+**Uso de fertilizantes.** Se utiliza la variable `ct_aferti` del módulo CTNAC, aplicando el mismo procedimiento de recodificación y agregación por identificador. La variable `fertilizantes` toma el valor 1 cuando al menos uno de los registros de cultivo conservados declara aplicar fertilizantes y 0 cuando todos presentan una respuesta negativa conocida. En ausencia de respuestas afirmativas, la existencia de información faltante impide determinar el uso de la práctica y se registra `NA`. La medición no distingue el tipo, la cantidad ni la intensidad de aplicación de fertilizantes.
+
+**Tabla 2a**
+
+*Operacionalización de las variables de control*
+
+| Variable de control | Módulo y variable original | Variable en la base final | Tipo | Codificación |
+|---|---|---|---|---|
+| Nivel educativo | CGNAC: `instruccion` | `nivel_educativo` | Cualitativa ordinal | 0 = Ninguna; 1 = Primaria; 2 = Secundaria; 3 = Superior; 4 = Posgrado. |
+| Uso de riego | CTNAC: `ct_riego` | `riego` | Cualitativa dicotómica | 0 = No utiliza; 1 = Utiliza en al menos un cultivo analizado. |
+| Uso de fertilizantes | CTNAC: `ct_aferti` | `fertilizantes` | Cualitativa dicotómica | 0 = No utiliza; 1 = Utiliza en al menos un cultivo analizado. |
+
+*Nota.* Elaboración propia a partir de los módulos CGNAC y CTNAC de ESPAC 2025 y de los criterios de recodificación y agregación implementados en los scripts 01 y 02. El valor 0 en las prácticas agrícolas exige respuestas negativas conocidas en todos los registros de cultivo conservados. Los casos indeterminados se mantienen como `NA` en las tres variables.
+
+**Tratamiento de datos faltantes.** Las respuestas faltantes no se sustituyen por ceros ni se imputan. Su presencia no constituye un nuevo criterio de exclusión de registros o cuestionarios. Se conservan como `NA` en R y se exportan como celdas vacías en los archivos CSV. Se comprueban los códigos admitidos para cada variable y se contabilizan las observaciones sin información. Los códigos o etiquetas no reconocidos requieren revisión antes de continuar el procesamiento, en lugar de asignarles arbitrariamente una categoría. El tratamiento de los faltantes para una eventual estimación econométrica se definirá cuando se establezca la especificación del modelo.
 
 ## Procedimiento de depuración y construcción de la base
 
 El procesamiento se organiza en dos etapas mediante `01_crear_base_cultivos.R` y `02_crear_base_unidades.R`. La primera vincula los módulos, depura los registros y asigna precios; la segunda agrega por identificador y recupera las superficies físicas desde las bases originales. Se conservan los archivos crudos y la bitácora `00_exclusiones_estructurales.csv`.
+
+En la primera etapa se incorporan `ct_riego` y `ct_aferti` a la base `01_base_cultivos_limpia.csv` mediante su recodificación en las variables `riego` y `fertilizantes`, conservando una fila por registro de cultivo válido. En la segunda etapa se agregan ambas variables de forma independiente por identificador, conforme al criterio dicotómico descrito en el apartado de variables de control. El nivel educativo se recupera de CGNAC mediante la unión por identificador ya utilizada para incorporar la superficie total y se recodifica en `nivel_educativo`. De esta manera, las tres variables se integran en `02_base_unidades_limpia.csv`, que conserva una fila por cuestionario. Las comprobaciones de los scripts mantienen los tamaños esperados de 11.904 registros de cultivo y 6.678 identificadores únicos, sin introducir exclusiones adicionales ni modificar los procedimientos de valoración, superficie, clasificación por tamaño o cálculo de productividad.
 
 **Tabla 3**
 
@@ -198,7 +224,15 @@ Los precios finales son estimaciones ajustadas; las cotizaciones comerciales de 
 
 ## Estrategia de análisis y sensibilidad
 
-El análisis descriptivo caracteriza la distribución de superficie y productividad mediante frecuencias, medias y medianas por tamaño. Se propone evaluar la asociación con la superficie continua mediante las especificaciones exploratorias:
+El análisis descriptivo caracteriza la distribución de superficie y productividad mediante frecuencias, medias y medianas por tamaño.
+
+El componente descriptivo se desarrolla mediante `03_generar_graficos.R` y `04_estadisticos_descriptivos.R`, que utilizan exclusivamente la base final del segundo script. El primero genera diez gráficos: distribución de identificadores por tamaño, distribución de la superficie total, distribución de la productividad, comparación de la productividad por tamaño, relación entre superficie y productividad, productividad mediana por tamaño, composición del valor agrícola por grupos de productos y tamaño, distribución del nivel educativo por tamaño, uso de riego por tamaño y uso de fertilizantes por tamaño. El nivel educativo se representa mediante barras apiladas al 100 %, mientras que las prácticas agrícolas se presentan mediante barras porcentuales por categoría de tamaño.
+
+El segundo script genera dos tablas de estadísticos descriptivos. La primera resume la superficie total, la superficie transitoria, el valor bruto estimado de producción y la productividad económica mediante el número de observaciones válidas, la media, la mediana, la desviación estándar muestral, el mínimo y el máximo. La segunda compara las categorías pequeña, mediana y grande, e incluye los resultados de la muestra total: número y participación de identificadores, superficie media, media, mediana y desviación estándar de la productividad, distribución porcentual de los niveles educativos y porcentajes de uso de riego y fertilizantes. También se presentan los conteos de datos faltantes de las tres variables de control. Las tablas se preparan en formato PNG y LaTeX.
+
+Los porcentajes de educación, riego y fertilización se calculan sobre las respuestas válidas de cada variable dentro de la categoría de tamaño correspondiente. Los porcentajes totales se calculan directamente sobre las respuestas válidas de la muestra completa, no mediante un promedio simple de los porcentajes de las tres categorías. Los datos faltantes se contabilizan por separado y no se interpretan como ausencia de instrucción o de uso de prácticas agrícolas. Las comparaciones son no ponderadas y tienen un alcance descriptivo, sin establecer efectos causales ni sustituir la estimación econométrica posterior.
+
+Se propone evaluar la asociación con la superficie continua mediante las especificaciones exploratorias:
 
 $$\ln P_i=\alpha+\beta\ln A_i+\varepsilon_i$$
 

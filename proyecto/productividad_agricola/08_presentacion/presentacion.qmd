@@ -1,0 +1,259 @@
+---
+pagetitle: "La paradoja de la productividad agrícola · ESPAC 2025"
+lang: es
+format:
+  revealjs:
+    theme: [default, estilo_presentacion.scss]
+    slide-level: 2
+    width: 1280
+    height: 720
+    margin: 0.04
+    center: false
+    transition: fade
+    transition-speed: fast
+    auto-stretch: false
+    incremental: false
+    slide-number: c/t
+    controls: true
+    progress: true
+    hash: true
+    menu: true
+    chalkboard: true
+    embed-resources: false
+    include-after-body: interacciones.html
+    navigation-mode: linear
+    smaller: false
+execute:
+  enabled: false
+---
+
+## Portada {#diapositiva-1 .cover}
+
+```{=html}
+<div class="slide-content"><div class="cover-layout"><div class="cover-top"><img src="logo_unl.png" alt="Universidad Nacional de Loja"><div>UNIVERSIDAD NACIONAL DE LOJA<br><b>Carrera de Economía · Planificación Territorial</b></div></div><div class="cover-main"><div class="eyebrow">PROYECTO DE INVESTIGACIÓN</div><div class="cover-title">¿Los pequeños agricultores son más productivos que los grandes?</div><div class="cover-sub">La paradoja de la productividad agrícola en los cultivos transitorios de Ecuador, 2025</div><div class="cover-line"></div><div class="authors">Domenica Cango <span>·</span> Alejandro Feijo</div></div><div class="cover-bottom"><span>ESPAC 2025</span><span>Objetivo específico 1 · Análisis descriptivo</span></div></div></div>
+```
+
+::: {.notes}
+Presentar el tema, integrantes y asignatura. Aclarar que la exposición corresponde a la fase descriptiva, no a los resultados de modelos.
+:::
+
+## Problema de investigación {#diapositiva-2}
+
+```{=html}
+<div class="slide-content"><div class="section-label">01 · Planteamiento</div><div class="lead">¿Puede una unidad de menor superficie generar más valor por hectárea que una grande?</div><div class="grid two"><div class="tile green"><div class="eyebrow">Pequeñas explotaciones</div><h3>Intensidad del trabajo</h3><p>Mano de obra familiar, supervisión directa y uso intensivo de la tierra.</p></div><div class="tile gold"><div class="eyebrow">Grandes explotaciones</div><h3>Economías de escala</h3><p>Maquinaria, trabajo contratado y acceso potencial a tecnología.</p></div></div><div class="fragment fade-up"><div class="takeaway">La relación no es universal. Debe examinarse con los datos de los cultivos transitorios de Ecuador, 2025.</div></div><div class="source">Sen (1962); Foster y Rosenzweig (2022); Rada y Fuglie (2019).</div></div>
+```
+
+::: {.notes}
+Explicar la paradoja: mayor producción por hectárea no necesariamente significa mayor eficiencia global. No asumir que Ecuador replica otros países. Se comparan asociaciones, no efectos causales.
+:::
+
+## Preguntas de investigación {#diapositiva-3}
+
+```{=html}
+<div class="slide-content"><div class="section-label">01 · Planteamiento</div><div class="questions"><div class="fragment fade-up" data-fragment-index="0"><div class="question"><b>01</b><span>¿Cómo difiere la productividad económica por hectárea entre las
+unidades agropecuarias pequeñas, medianas y grandes dedicadas a cultivos
+transitorios en Ecuador durante 2025?</span></div></div><div class="fragment fade-up" data-fragment-index="1"><div class="question"><b>02</b><span>¿Qué forma adopta la relación entre la superficie total de la
+explotación y la productividad económica por hectárea: lineal,
+decreciente, creciente o no lineal?</span></div></div><div class="fragment fade-up" data-fragment-index="2"><div class="question"><b>03</b><span>¿La evidencia de la ESPAC 2025 respalda la hipótesis de una relación
+inversa entre tamaño y productividad, o sugiere una relación más
+compleja?</span></div></div></div></div>
+```
+
+::: {.notes}
+Leer las tres preguntas completas. La primera guía el objetivo descriptivo; la segunda y tercera requieren más evidencia econométrica para responderse formalmente.
+:::
+
+## Justificación y brecha científica {#diapositiva-4}
+
+```{=html}
+<div class="slide-content"><div class="section-label">01 · Planteamiento</div><div class="grid three"><div class="tile green"><div class="eyebrow">Evidencia previa</div><h3>Resultados heterogéneos</h3><p>La relación cambia según el país, la tecnología y la medida de productividad.</p></div><div class="tile blue"><div class="eyebrow">Brecha específica</div><h3>ESPAC 2025</h3><p>En los antecedentes revisados no se identificó una comparación equivalente para cultivos transitorios ecuatorianos con VBP por hectárea.</p></div><div class="tile gold"><div class="eyebrow">Contribución</div><h3>Medición documentada</h3><p>Integración de cultivos, terrenos y características generales; precios ajustados y superficies diferenciadas.</p></div></div><div class="fragment fade-up"><div class="takeaway">Potencial para informar políticas de acceso a tierra, asistencia técnica y crédito, sin evaluar su impacto.</div></div><div class="source">Aragón et al. (2022); Ayalew (2024); Helfand y Taylor (2021).</div></div>
+```
+
+::: {.notes}
+Precisar que el vacío se limita a la literatura revisada y a esa definición, año y segmento; no afirmar que no existe ninguna investigación ecuatoriana. El indicador permite comparar cultivos heterogéneos.
+:::
+
+## Objetivos de la investigación {#diapositiva-5}
+
+```{=html}
+<div class="slide-content"><div class="section-label">02 · Objetivos e hipótesis</div><div class="objective general"><div class="eyebrow">Objetivo general</div><p>Analizar la relación entre el tamaño de las unidades agropecuarias y
+la productividad económica de los cultivos transitorios en Ecuador
+durante 2025, mediante estadísticas descriptivas y modelos econométricos
+lineales y no lineales.</p></div><div class="fragment fade-up" data-fragment-index="0"><div class="objective focus"><div class="eyebrow">Objetivo específico 1 · Enfoque de la exposición</div><p>Caracterizar la productividad económica de los cultivos transitorios
+según el tamaño de las unidades agropecuarias en Ecuador durante 2025,
+mediante estadísticas descriptivas y representaciones gráficas, para
+identificar las diferencias en el valor bruto de producción por hectárea
+entre las pequeñas, medianas y grandes unidades agropecuarias.</p></div></div><div class="fragment fade-up" data-fragment-index="1"><div class="objective next"><div class="eyebrow">Objetivo específico 2 · Etapa posterior</div><p>Estimar la relación entre el tamaño de las unidades agropecuarias y
+la productividad económica de los cultivos transitorios en Ecuador
+durante 2025, mediante modelos econométricos lineales y no lineales,
+para determinar la dirección y magnitud de dicha asociación y contrastar
+la hipótesis de la relación inversa entre tamaño y productividad.</p></div></div></div>
+```
+
+::: {.notes}
+Leer la redacción íntegra. El objetivo 1 se aborda con 10 gráficos y 2 tablas. El objetivo 2 se estima posteriormente; no presentar coeficientes ni pruebas inexistentes.
+:::
+
+## Hipótesis {#diapositiva-6}
+
+```{=html}
+<div class="slide-content"><div class="section-label">02 · Objetivos e hipótesis</div><div class="hypotheses"><div class="fragment fade-up" data-fragment-index="0"><div class="hyp"><div class="curvebox green"><svg class="curve" viewBox="0 0 190 115" aria-label="Esquema conceptual"><path d="M16 5 V100 H182" stroke="#a7b6ad" fill="none" stroke-width="2"/><path d="M22 15 Q70 74 168 94" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><text x="98" y="113" text-anchor="middle" font-size="10" fill="#60736a">Tamaño</text></svg><b>Relación inversa</b></div><p>La hipótesis principal del estudio es que existe una relación inversa
+entre el tamaño de la explotación y la productividad de la tierra: a
+mayor superficie total, menor valor bruto de producción por hectárea.
+Esta hipótesis se deriva de la discusión de Sen (1962) y de la evidencia de varios
+estudios latinoamericanos y asiáticos (Gautam &amp; Ahmed, 2019;
+Helfand &amp; Taylor, 2021; Singh et al., 2025) .</p></div></div><div class="fragment fade-up" data-fragment-index="1"><div class="hyp"><div class="curvebox gold"><svg class="curve" viewBox="0 0 190 115" aria-label="Esquema conceptual"><path d="M16 5 V100 H182" stroke="#a7b6ad" fill="none" stroke-width="2"/><path d="M22 20 Q95 155 168 20" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><text x="98" y="113" text-anchor="middle" font-size="10" fill="#60736a">Tamaño</text></svg><b>Posible no linealidad</b></div><p>De forma complementaria, se plantea que la relación podría no ser
+lineal. Si las economías de escala y las deseconomías de supervisión
+operan con distinta intensidad en distintos rangos de tamaño, la
+productividad podría disminuir al principio y aumentar después, o
+presentar umbrales (Foster &amp;
+Rosenzweig, 2022; Muyanga &amp; Jayne, 2019; Omotilewa et al.,
+2021) . El estudio contrasta ambas posibilidades sin imponer de
+antemano una forma funcional única.</p></div></div><div class="fragment fade-up" data-fragment-index="2"><div class="hyp"><div class="curvebox blue"><svg class="curve" viewBox="0 0 190 115" aria-label="Esquema conceptual"><path d="M16 5 V100 H182" stroke="#a7b6ad" fill="none" stroke-width="2"/><path d="M22 57 H168" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><text x="98" y="113" text-anchor="middle" font-size="10" fill="#60736a">Tamaño</text></svg><b>Hipótesis nula</b></div><p>Hipótesis nula: no existe una asociación
+estadísticamente significativa entre el tamaño de la explotación y la
+productividad económica por hectárea.</p></div></div></div><div class="source">Curvas conceptuales (no estimaciones de la ESPAC).</div></div>
+```
+
+::: {.notes}
+Explicar las direcciones esperadas y que una U es solo una posibilidad. La hipótesis nula es sobre significancia estadística. Los descriptivos no permiten rechazarla formalmente.
+:::
+
+## Fundamentos y evidencia empírica {#diapositiva-7}
+
+```{=html}
+<div class="slide-content"><div class="section-label">03 · Marco teórico</div><div class="grid three"><div class="tile green"><div class="eyebrow">Relación inversa</div><svg class="curve" viewBox="0 0 190 115" aria-label="Esquema conceptual"><path d="M16 5 V100 H182" stroke="#a7b6ad" fill="none" stroke-width="2"/><path d="M22 15 Q70 74 168 94" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><text x="98" y="113" text-anchor="middle" font-size="10" fill="#60736a">Tamaño</text></svg><h3>Trabajo familiar</h3><p>Sen (1962): supervisión y mercados imperfectos.</p><p>Helfand y Taylor (2021): evidencia por hectárea en Brasil.</p></div><div class="tile gold"><div class="eyebrow">Economías de escala</div><svg class="curve" viewBox="0 0 190 115" aria-label="Esquema conceptual"><path d="M16 5 V100 H182" stroke="#a7b6ad" fill="none" stroke-width="2"/><path d="M22 91 Q90 82 168 18" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><text x="98" y="113" text-anchor="middle" font-size="10" fill="#60736a">Tamaño</text></svg><h3>Maquinaria y escala</h3><p>Foster y Rosenzweig (2022): costos laborales y capacidad de maquinaria.</p><p>Ameye et al. (2025): ventaja en ciertos productos en Etiopía.</p></div><div class="tile blue"><div class="eyebrow">No linealidad</div><svg class="curve" viewBox="0 0 190 115" aria-label="Esquema conceptual"><path d="M16 5 V100 H182" stroke="#a7b6ad" fill="none" stroke-width="2"/><path d="M22 20 Q95 155 168 20" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><text x="98" y="113" text-anchor="middle" font-size="10" fill="#60736a">Tamaño</text></svg><h3>Relación en U</h3><p>Muyanga y Jayne (2019): Kenia.</p><p>Omotilewa et al. (2021): Nigeria.</p></div></div><div class="takeaway">Productividad de la tierra ≠ productividad total de los factores. El indicador determina cómo interpretar los resultados.</div><div class="source">Rada y Fuglie (2019). Esquemas conceptuales.</div></div>
+```
+
+::: {.notes}
+Presentar las tres explicaciones. La productividad de la tierra es parcial; PTF incorpora el conjunto de insumos. La evidencia comparada motiva examinar la relación en lugar de imponer una forma funcional.
+:::
+
+## Diseño metodológico y datos {#diapositiva-8}
+
+```{=html}
+<div class="slide-content"><div class="section-label">04 · Metodología</div><div class="grid two"><div class="tile green"><div class="eyebrow">Diseño</div><h3>Cuantitativo</h3><p>No experimental · corte transversal · descriptivo-correlacional.</p><p>Producción de 2025; valoración con precios de referencia principalmente de 2026.</p></div><div class="tile blue"><div class="eyebrow">Fuente</div><h3>ESPAC 2025 · INEC</h3><p>Cultivos transitorios (CTNAC), uso del suelo (SUNAC) y características generales (CGNAC).</p><p>Ecuador continental.</p></div></div><div class="fragment fade-up"><div class="takeaway"><b>Unidad de análisis:</b> cuestionario agregado por Identificador. No garantiza observar una explotación completa ni un productor único.</div></div><div class="fragment fade-up"><div class="soft-note">Muestra sin ponderar: no se dispone de un factor de expansión único validado al nivel agregado.</div></div><div class="source">INEC (2025); guía de uso de bases ESPAC (2026).</div></div>
+```
+
+::: {.notes}
+Explicar por qué se usan datos de un año y por qué no se realiza inferencia poblacional. La agregación se hace por cuestionario; los factores de expansión disponibles no son únicos al nivel agregado.
+:::
+
+## Integración y depuración de las bases {#diapositiva-9}
+
+```{=html}
+<div class="slide-content"><div class="section-label">04 · Metodología</div><div class="grid three"><div class="metric"><strong>13.666</strong><span>CTNAC · Cultivos</span></div><div class="metric"><strong>84.538</strong><span>SUNAC · Uso del suelo</span></div><div class="metric"><strong>38.228</strong><span>CGNAC · Características</span></div></div><div class="id-strip"><b>Identificador de 17 dígitos</b><span>Provincia 2 · cantón 2 · parroquia 2 · estrato 2 · segmento 5 · cuestionario 4</span></div><div class="grid two"><div class="tile green"><div class="eyebrow">Unión</div><p>CTNAC + SUNAC: Identificador y número de terreno (<code>ct_numt = su_numt</code>).</p><p>+ CGNAC: Identificador.</p><div class="soft-note">200 exclusiones estructurales: 108 por exceso de superficie, 91 por uso incompatible y 1 sin producción pese a cosecha.</div></div><div class="tile blue"><div class="eyebrow">Depuración</div><div class="funnel"><div class="fragment fade-up" data-fragment-index="0"><div><b>13.666</b><span>Registros después de unir</span></div></div><div class="fragment fade-up" data-fragment-index="1"><div><b>13.234</b><span>Tras exclusiones estructurales</span></div></div><div class="fragment fade-up" data-fragment-index="2"><div><b>11.914</b><span>Producción y cosecha positivas</span></div></div><div class="fragment fade-up" data-fragment-index="3"><div><b>11.904</b><span>Sin cuestionarios con Otros transitorios</span></div></div><div class="fragment fade-up" data-fragment-index="4"><div><b>6.678</b><span>Identificadores finales</span></div></div></div></div></div><div class="source">ESPAC 2025 · Scripts 01 y 02. Conteos de la muestra histórica reproducida.</div></div>
+```
+
+::: {.notes}
+El identificador se conserva como texto de 17 dígitos. La línea de cultivo no sirve para unir SUNAC. Las exclusiones estructurales son por cuestionario; se eliminan registros sin producción o cosecha positiva, y 5 cuestionarios con Otros transitorios. El descanso temporal no equivale a abandono definitivo. Explicar que los registros de cultivo no son unidades de producción.
+:::
+
+## Variables de investigación {#diapositiva-10}
+
+```{=html}
+<div class="slide-content"><div class="section-label">04 · Metodología</div><div class="grid two"><div class="tile green"><div class="eyebrow">Independiente · Tamaño</div><h3>Superficie total (ha)</h3><div class="size-rows"><div class="rule-row"><strong>Pequeña</strong><span>0 &lt; superficie ≤ 10 ha</span></div><div class="rule-row"><strong>Mediana</strong><span>10 &lt; superficie ≤ 50 ha</span></div><div class="rule-row"><strong>Grande</strong><span>superficie &gt; 50 ha</span></div></div><p class="small">Cortes operativos del estudio; no clasificación oficial del INEC.</p></div><div class="tile blue"><div class="eyebrow">Dependiente · Productividad</div><h3>USD/ha</h3><p>Valor bruto estimado de cultivos transitorios por hectárea física vinculada al sistema transitorio.</p><p><code>productividad_usd_ha</code></p></div></div><div class="fragment fade-up"><div class="grid three compact"><div class="tile green"><div class="eyebrow">Control 1</div><h3>Nivel educativo</h3><p>Sin instrucción, primaria, secundaria, superior y posgrado.</p></div><div class="tile gold"><div class="eyebrow">Control 2</div><h3>Riego</h3><p>1 si utiliza en al menos un cultivo analizado; 0 si todos son no.</p></div><div class="tile blue"><div class="eyebrow">Control 3</div><h3>Fertilizantes</h3><p>Mismo criterio dicotómico que riego.</p></div></div></div><div class="source">Variables originales: sup_ha, instruccion, ct_riego y ct_aferti. Faltantes conservados como NA.</div></div>
+```
+
+::: {.notes}
+Distinguir la superficie total de la transitoria. Nivel educativo es ordinal, no años de escolaridad. Riego y fertilizantes no miden intensidad ni cobertura. Se incorporaron a la base, pero no existen todavía estimaciones ajustadas.
+:::
+
+## ¿Cómo medimos la productividad? {#diapositiva-11}
+
+```{=html}
+<div class="slide-content"><div class="section-label">04 · Metodología</div><div class="grid two"><div class="tile green"><div class="eyebrow">1 · Valor bruto estimado</div><div class="formula">VBP<sub>i</sub> = ∑<sub>j</sub> Q<sub>ij</sub> p<sub>j</sub></div><p>Producción en toneladas × precio ajustado (USD/t), sumada por identificador.</p></div><div class="tile blue"><div class="eyebrow">2 · Productividad económica</div><div class="formula">P<sub>i</sub> = <span class="fraction"><span>VBP<sub>i</sub></span><span>S<sub>i</sub></span></span></div><p>División por superficie física vinculada a los cultivos transitorios.</p></div></div><div class="fragment fade-up"><div class="grid three"><div class="metric"><strong>9.201</strong><span>Terrenos únicos</span></div><div class="metric"><strong>32.239,15</strong><span>Hectáreas seleccionadas</span></div><div class="metric"><strong>60,39 %</strong><span>Superficie en barbecho</span></div></div></div><div class="fragment fade-up"><div class="takeaway">Se incluye únicamente barbecho vinculado a registros originales CTNAC de unidades conservadas: el uso del suelo al momento de la entrevista puede diferir de la producción anual. Cada terreno se cuenta una sola vez.</div></div><div class="source">ESPAC 2025 · Auditoría histórica y script 02. VBP no equivale a ingresos por ventas ni rentabilidad.</div></div>
+```
+
+::: {.notes}
+Definir Q, p y S. Se recuperan terrenos TRANSITORIO o BARBECHO vinculados a CTNAC de unidades conservadas, incluso registros sin cosecha positiva. El barbecho no implica que todos esos terrenos produjeron en el año. El denominador es superficie física, no suma de superficies cosechadas de varios ciclos.
+:::
+
+## Estimación de precios agrícolas {#diapositiva-12}
+
+```{=html}
+<div class="slide-content"><div class="section-label">04 · Metodología</div><div class="grid three"><div class="metric"><strong>70</strong><span>Productos y presentaciones</span></div><div class="metric"><strong>11</strong><span>Categorías agrícolas</span></div><div class="metric"><strong>USD/t</strong><span>Unidad estandarizada</span></div></div><div class="grid two"><div class="tile green"><div class="eyebrow">1 · Precio comercial</div><p>Cotizaciones en comercios ecuatorianos, principalmente de 2026; equivalencias cuando no hay coincidencia exacta.</p><div class="formula small-formula">P<sup>c</sup><sub>it</sub> = <span class="fraction"><span>P<sup>c</sup><sub>i</sub></span><span>W<sub>i</sub></span></span> × 1000</div></div><div class="tile gold"><div class="eyebrow">2 · Ajuste comercial</div><p>Coeficiente común por categoría, sustentado en literatura sobre márgenes de comercialización.</p><div class="formula small-formula">P<sup>a</sup><sub>it</sub> = P<sup>c</sup><sub>it</sub> × F<sub>g</sub></div></div></div><div class="fragment fade-up"><div class="takeaway">Los precios ajustados son referencias estimadas, no precios observados al productor en 2025. Los factores comerciales no sustituyen conversiones físicas entre presentaciones.</div></div><div class="source">Carrión y Herrera (2012); Fang-Asan et al. (2009); Thakur et al. (2023); Painkra et al. (2023); Verma y Jheeba (2015); Parimala et al. (2021).</div></div>
+```
+
+::: {.notes}
+W es el peso en kg de la presentación; F es el factor de ajuste. Seis factores nacionales proceden de Carrión y Herrera, cinco de estudios internacionales. Ejemplos: tomate 0,74; maíz duro seco 0,24; lechuga 0,79. La transferencia de márgenes entre canales y países es una limitación. No presentar como precios observados.
+:::
+
+## Caracterización de la muestra {#diapositiva-13 .results}
+
+```{=html}
+<div class="slide-content"><div class="section-label">05 · Resultados · Objetivo 1</div><div class="panel-stack r-stack"><div class="panel-state fragment fade-out" data-fragment-index="0"><div class="panel-step">1 / 2 · Avanza para ver el siguiente gráfico o tabla</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/01_distribucion_tamano.png" alt="Gráfico 1 · Identificadores por tamaño" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 1 · Identificadores por tamaño</div><div class="insight-lead">82,09 % pequeñas</div><p>5.482 pequeñas, 929 medianas (13,91 %) y 267 grandes (4,00 %). Frecuencias de la muestra, no del país.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div><div class="panel-state fragment fade-in" data-fragment-index="0"><div class="panel-step">2 / 2 · Última vista</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/02_distribucion_superficie.png" alt="Gráfico 2 · Superficie total" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 2 · Superficie total</div><div class="insight-lead">2,47 ha de mediana</div><p>Media de 20,72 ha. La distribución concentra superficies pequeñas y presenta una cola hacia tamaños muy grandes (máximo 12.000 ha). Eje pseudologarítmico.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div></div></div>
+```
+
+::: {.notes}
+Explicar que 6.678 identificadores son la base de todos los descriptivos; predominan los pequeños. Avanzar una vez para el histograma de superficie. La media supera ampliamente a la mediana debido a la asimetría. No extrapolar porcentajes.
+:::
+
+## Características generales de la productividad {#diapositiva-14 .results}
+
+```{=html}
+<div class="slide-content"><div class="section-label">05 · Resultados · Objetivo 1</div><div class="panel-stack r-stack"><div class="panel-state fragment fade-out" data-fragment-index="0"><div class="panel-step">1 / 2 · Avanza para ver el siguiente gráfico o tabla</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/03_distribucion_productividad.png" alt="Gráfico 3 · Productividad monetaria" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 3 · Productividad monetaria</div><div class="insight-lead">2.697,28 USD/ha</div><p>Mediana de productividad. La media es 6.746,58 USD/ha; existe alta dispersión y valores extremos. Eje pseudologarítmico.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div><div class="panel-state fragment fade-in" data-fragment-index="0"><div class="panel-step">2 / 2 · Última vista</div><div class="result-panel wide-table"><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/05_resultados/01_estadisticos_generales.png" alt="Tabla 1 · Estadísticos generales" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Tabla 1 · Estadísticos generales</div><div class="insight-lead">6.678 observaciones válidas</div><p>Superficie transitoria mediana: 0,80 ha; VBP mediano: 2.251,64 USD. D.E. de productividad: 15.477,45 USD/ha. Máximo: 430.909,33 USD/ha.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div></div></div>
+```
+
+::: {.notes}
+Mostrar histograma, luego tabla. Explicar asimetría: media mayor que mediana, y por qué la mediana describe mejor el valor típico en esta muestra. Los valores extremos no fueron eliminados automáticamente. La tabla contiene cuatro variables, todas con N=6678.
+:::
+
+## Productividad económica según el tamaño {#diapositiva-15 .results}
+
+```{=html}
+<div class="slide-content"><div class="section-label">05 · Resultados · Objetivo 1</div><div class="panel-stack r-stack"><div class="panel-state fragment fade-out" data-fragment-index="0"><div class="panel-step">1 / 3 · Avanza para ver el siguiente gráfico o tabla</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/04_productividad_por_tamano.png" alt="Gráfico 4 · Productividad por tamaño" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 4 · Productividad por tamaño</div><div class="insight-lead">Distribuciones superpuestas</div><p>Las medianas aumentan por categoría; hay dispersión y valores extremos en los tres grupos. El eje vertical es pseudologarítmico.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div><div class="panel-state fragment current-visible" data-fragment-index="0"><div class="panel-step">2 / 3 · Avanza para ver el siguiente gráfico o tabla</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/05_relacion_tamano_productividad.png" alt="Gráfico 5 · Superficie y productividad" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 5 · Superficie y productividad</div><div class="insight-lead">Tendencia descriptiva creciente</div><p>Cada punto es un identificador. La línea visual no es una prueba de significancia, de causalidad ni de una forma funcional definitiva.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div><div class="panel-state fragment fade-in" data-fragment-index="1"><div class="panel-step">3 / 3 · Última vista</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/06_productividad_mediana.png" alt="Gráfico 6 · Medianas por tamaño" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 6 · Medianas por tamaño</div><div class="insight-lead">+80,7 %</div><p>Mediana grande respecto a pequeña. Pequeña: 2.491,86 · Mediana: 3.152,29 · Grande: 4.503,27 USD/ha. No respalda la dirección inversa a nivel descriptivo.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div></div></div>
+```
+
+::: {.notes}
+Avanzar entre los tres gráficos. En cajas, explicar línea central, dispersión y extremos. En dispersión, la recta descriptiva tiene pendiente visual positiva, en ejes transformados. En barras, comparar medianas (los rótulos del gráfico están redondeados). La diferencia relativa es (4503,27/2491,86−1)×100 ≈ 80,7 %. No hay estimaciones ajustadas ni contraste formal.
+:::
+
+## Composición del valor agrícola {#diapositiva-16 .results}
+
+```{=html}
+<div class="slide-content"><div class="section-label">05 · Resultados · Objetivo 1</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/07_composicion_grupos.png" alt="Gráfico 7 · Grupos de productos" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 7 · Grupos de productos</div><div class="insight-lead">La mezcla de cultivos importa</div><p>Los cereales y pseudocereales secos tienen una participación destacada, especialmente en medianas y grandes. Las participaciones del VBP de los 11 grupos varían según tamaño.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div>
+```
+
+::: {.notes}
+El gráfico es composición porcentual dentro de cada categoría, no hectáreas ni volumen. Las diferencias de productividad monetaria pueden reflejar la mezcla de cultivos y precios, no solo rendimientos físicos. No se asigna una superficie exclusiva por grupo; no se puede calcular productividad por grupo a partir de esta figura.
+:::
+
+## Educación y prácticas agrícolas {#diapositiva-17 .results}
+
+```{=html}
+<div class="slide-content"><div class="section-label">05 · Resultados · Objetivo 1</div><div class="panel-stack r-stack"><div class="panel-state fragment fade-out" data-fragment-index="0"><div class="panel-step">1 / 3 · Avanza para ver el siguiente gráfico o tabla</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/08_nivel_educativo_por_tamano.png" alt="Gráfico 8 · Nivel educativo" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 8 · Nivel educativo</div><div class="insight-lead">30,71 % superior</div><p>En grandes, frente a 2,92 % en pequeñas. La primaria predomina en pequeñas (61,33 %) y medianas (58,34 %).</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div><div class="panel-state fragment current-visible" data-fragment-index="0"><div class="panel-step">2 / 3 · Avanza para ver el siguiente gráfico o tabla</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/09_uso_riego_por_tamano.png" alt="Gráfico 9 · Uso de riego" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 9 · Uso de riego</div><div class="insight-lead">41,20 % en grandes</div><p>Pequeñas: 35,41 %; medianas: 32,29 %. Uso declarado en al menos un cultivo, no proporción de superficie regada.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div><div class="panel-state fragment fade-in" data-fragment-index="1"><div class="panel-step">3 / 3 · Última vista</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/04_graficos/10_uso_fertilizantes_por_tamano.png" alt="Gráfico 10 · Fertilizantes" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Gráfico 10 · Fertilizantes</div><div class="insight-lead">88,01 % en grandes</div><p>Pequeñas: 79,61 %; medianas: 85,47 %. Los porcentajes aumentan por categoría; no miden intensidad de aplicación.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div></div></div>
+```
+
+::: {.notes}
+Recorrer tres paneles. Educación es ordinal; los porcentajes se calculan dentro de cada categoría. Riego no muestra una secuencia estrictamente creciente. Fertilizantes sí presenta porcentajes crecientes. No hay faltantes en las tres variables. Son diferencias descriptivas; no permiten atribuir la productividad a estos controles.
+:::
+
+## Comparación integral de los resultados {#diapositiva-18 .results .tall-result}
+
+```{=html}
+<div class="slide-content"><div class="section-label">05 · Resultados · Objetivo 1</div><div class="result-panel "><div class="plot-box"><img class="zoomable" tabindex="0" src="recursos/05_resultados/02_estadisticos_por_tamano.png" alt="Tabla 2 · Estadísticos por tamaño" title="Clic para ampliar"></div><div class="insight"><div class="eyebrow">Tabla 2 · Estadísticos por tamaño</div><div class="insight-lead">Medianas crecientes; medias no monótonas</div><p>Media (USD/ha): pequeñas 6.961,50; medianas 5.277,78; grandes 7.444,50. Sin faltantes en educación, riego ni fertilizantes.</p><div class="source">Fuente: elaboración propia · ESPAC 2025, base final (script 02).</div><div class="zoom-hint">Clic en la imagen para ampliar</div></div></div></div>
+```
+
+::: {.notes}
+Ampliar la tabla si se requiere leer cada valor. Contrastar las medias con las medianas: las medias caen y luego suben entre categorías; esto no demuestra una U. Recordar que el total se calcula sobre toda la muestra, no promediando porcentajes de tres categorías.
+:::
+
+## Conclusiones del objetivo específico 1 {#diapositiva-19}
+
+```{=html}
+<div class="slide-content"><div class="section-label">06 · Cierre</div><div class="conclusion-hero"><div class="eyebrow">Respuesta descriptiva</div><div>La productividad mediana es mayor en las unidades grandes.</div><span>4.503,27 frente a 2.491,86 USD/ha en pequeñas.</span></div><div class="fragment fade-up"><div class="grid three"><div class="tile green"><div class="eyebrow">Hipótesis</div>La evidencia descriptiva no respalda la dirección inversa. No es un rechazo estadístico formal.</div><div class="tile gold"><div class="eyebrow">Limitaciones</div>Precios estimados; superficie con barbecho; muestra no ponderada; identificación no causal.</div><div class="tile blue"><div class="eyebrow">Siguiente etapa</div>Modelos lineales y no lineales con controles y análisis de sensibilidad pendientes.</div></div></div><div class="source">Conclusión restringida a la muestra analítica, indicador y año de estudio.</div></div>
+```
+
+::: {.notes}
+Responder a la primera pregunta y objetivo. No decir que el tamaño causa productividad o que la hipótesis fue rechazada estadísticamente. El análisis de controles, formas funcionales y robustez queda para el objetivo 2.
+:::
+
+## Gracias · Preguntas {#diapositiva-20}
+
+```{=html}
+<div class="slide-content"><div class="section-label">06 · Cierre</div><div class="closing"><div class="eyebrow">Referencias principales</div><div class="grid two"><div class="tile green"><div class="eyebrow">Fundamentos</div><p>Sen (1962). An aspect of Indian agriculture.</p><p>Helfand y Taylor (2021). The inverse relationship between farm size and productivity: Refocusing the debate.</p><p>Foster y Rosenzweig (2022). Are There Too Many Farms in the World?</p></div><div class="tile blue"><div class="eyebrow">Datos y metodología</div><p>INEC (2025). Encuesta de Superficie y Producción Agropecuaria Continua (ESPAC).</p><p>Carrión y Herrera (2012). Ecuador rural del siglo XXI.</p><p>Muyanga y Jayne (2019); Omotilewa et al. (2021); Rada y Fuglie (2019).</p></div></div><div class="closing-bottom"><img src="logo_unl.png" alt="Universidad Nacional de Loja"><span>Domenica Cango · Alejandro Feijo<br><b>Planificación Territorial · Carrera de Economía</b></span></div></div></div>
+```
+
+::: {.notes}
+Agradecer y abrir preguntas. Las referencias completas están en 06_referencias/references.bib y el manuscrito. Las referencias principales aquí se presentan abreviadas. Si preguntan por la hipótesis, insistir en el alcance descriptivo.
+:::

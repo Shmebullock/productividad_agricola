@@ -1,10 +1,12 @@
 # =============================================================================
 # PROYECTO: Tamaño y productividad agrícola en Ecuador (ESPAC 2025)
-# SCRIPT 03: CREAR Y GUARDAR SIETE GRÁFICOS
+# SCRIPT 03: CREAR Y GUARDAR DIEZ GRÁFICOS
 # =============================================================================
 # ¿QUÉ HACE ESTE SCRIPT?
 # - Abre SOLAMENTE la base final creada por el script 02.
-# - Elabora siete gráficos descriptivos para la investigación.
+# - Elabora diez gráficos descriptivos para la investigación.
+# - Los tres últimos describen el nivel educativo, el riego y la fertilización
+#   según el tamaño, usando porcentajes de respuestas válidas sin ponderar.
 # - Guarda cada gráfico como una imagen PNG de 300 dpi en 04_graficos/.
 #
 # IMPORTANTE:
@@ -89,7 +91,7 @@ comprobar(dir.exists(carpeta_graficos),
 
 # PASO 3. ABRIR Y COMPROBAR LA BASE FINAL ----------------------------------
 # Esta es la ÚNICA base que se lee. No se vuelven a unir ni filtrar registros.
-message("Paso 3/11: abriendo la base final del script 02...")
+message("Paso 3/14: abriendo la base final del script 02...")
 base <- readr::read_csv(
   archivo_base,
   col_types = readr::cols(.default = readr::col_guess(),
@@ -97,10 +99,11 @@ base <- readr::read_csv(
   show_col_types = FALSE
 )
 
-# Variables necesarias para los siete gráficos.
+# Variables necesarias para los diez gráficos.
 columnas_necesarias <- c(
   "Identificador", "sup_ha", "productividad_usd_ha",
-  "valor_total_explotacion_usd", "categoria_tamano"
+  "valor_total_explotacion_usd", "categoria_tamano",
+  "nivel_educativo", "riego", "fertilizantes"
 )
 faltan_columnas <- setdiff(columnas_necesarias, names(base))
 comprobar(length(faltan_columnas) == 0,
@@ -154,8 +157,32 @@ base <- base %>%
                          levels = c("Pequena", "Mediana", "Grande"),
                          labels = c("Pequeña", "Mediana", "Grande")))
 
+# Comprueba las tres variables de control creadas por el script 02.
+# Educación: 0 = ninguna, 1 = primaria, 2 = secundaria, 3 = superior,
+# 4 = posgrado. Riego y fertilizantes: 1 = sí, 0 = no.
+# Se admiten NA en las tres columnas; no se reemplazan por ceros.
+comprobar(all(is.na(base$nivel_educativo) |
+                base$nivel_educativo %in% 0:4),
+         "Hay códigos incorrectos en nivel_educativo.")
+comprobar(all(is.na(base$riego) | base$riego %in% c(0, 1)),
+         "Hay códigos incorrectos en riego.")
+comprobar(all(is.na(base$fertilizantes) | base$fertilizantes %in% c(0, 1)),
+         "Hay códigos incorrectos en fertilizantes.")
+
+# Se informa cuántos datos faltan por tamaño y variable. Solo se excluyen
+# del denominador de SU gráfico; la base final no pierde observaciones.
+faltantes_control <- base %>%
+  group_by(tamano, .drop = FALSE) %>%
+  summarise(total_identificadores = n(),
+            sin_educacion = sum(is.na(nivel_educativo)),
+            sin_riego = sum(is.na(riego)),
+            sin_fertilizantes = sum(is.na(fertilizantes)),
+            .groups = "drop")
+message("Datos faltantes en las variables de control por tamaño:")
+print(faltantes_control, width = Inf)
+
 # PASO 4. DEFINIR EL ESTILO DE TODOS LOS GRÁFICOS ---------------------------
-# Se usa el mismo diseño para que las siete figuras sean consistentes.
+# Se usa el mismo diseño para que las diez figuras sean consistentes.
 colores_tamano <- c("Pequeña" = "#167D91",
                     "Mediana" = "#D8A03A",
                     "Grande" = "#6B5593")
@@ -200,9 +227,22 @@ marcas_productividad <- c(0, 100, 1000, 10000, 100000, 1000000)
 
 fuente <- "Fuente: elaboración propia con la base final ESPAC 2025 (script 02)."
 
+# Formato común de los porcentajes de las tres variables de control.
+formato_porcentaje <- scales::label_percent(accuracy = 0.1, decimal.mark = ",")
+# Etiquetas con el número de respuestas válidas de cada categoría de tamaño.
+# El número n puede variar entre gráficos debido a los datos faltantes.
+etiquetas_validos <- function(tabla) {
+  setNames(paste0(as.character(tabla$tamano), "\n(n = ",
+                  formato_numero(tabla$total_validos), ")"),
+           as.character(tabla$tamano))
+}
+nota_control <- paste0(fuente,
+  "\nPorcentajes sobre respuestas válidas de cada tamaño; n = respuestas válidas.",
+  "\nResultados de la muestra analítica sin ponderaciones muestrales.")
+
 # PASO 5. GRÁFICO 1: NÚMERO DE IDENTIFICADORES SEGÚN TAMAÑO ------------------
 # Cuenta cuántos identificadores hay en cada categoría.
-message("Paso 5/11: gráfico 1, distribución por tamaño...")
+message("Paso 5/14: gráfico 1, distribución por tamaño...")
 conteos <- base %>% count(tamano, .drop = FALSE, name = "cantidad")
 
 grafico_1 <- ggplot(conteos, aes(x = tamano, y = cantidad, fill = tamano)) +
@@ -224,7 +264,7 @@ guardar_grafico(grafico_1, "01_distribucion_tamano.png")
 # Histograma: muestra cuántas observaciones tienen superficies similares.
 # Los 40 intervalos se forman sobre el eje pseudologarítmico.
 # Las marcas elegidas hacen legibles los valores desde áreas pequeñas a grandes.
-message("Paso 6/11: gráfico 2, distribución de superficie...")
+message("Paso 6/14: gráfico 2, distribución de superficie...")
 grafico_2 <- ggplot(base, aes(x = sup_ha)) +
   geom_histogram(bins = 40, fill = color_general,
                  colour = "white", linewidth = 0.25) +
@@ -243,7 +283,7 @@ guardar_grafico(grafico_2, "02_distribucion_superficie.png")
 # Histograma: muestra cómo se reparten los valores de USD/ha.
 # No confundir productividad por hectárea con ganancia del agricultor.
 # Los 40 intervalos se forman en escala pseudologarítmica; no hay exclusiones.
-message("Paso 7/11: gráfico 3, distribución de productividad...")
+message("Paso 7/14: gráfico 3, distribución de productividad...")
 grafico_3 <- ggplot(base, aes(x = productividad_usd_ha)) +
   geom_histogram(bins = 40, fill = color_general,
                  colour = "white", linewidth = 0.25) +
@@ -262,7 +302,7 @@ guardar_grafico(grafico_3, "03_distribucion_productividad.png")
 # El diagrama de cajas muestra la mediana, la dispersión y los valores
 # extremos de cada categoría. No elimina ninguno de esos valores.
 # La escala vertical es pseudologarítmica para mostrar valores muy distintos.
-message("Paso 8/11: gráfico 4, productividad por tamaño...")
+message("Paso 8/14: gráfico 4, productividad por tamaño...")
 grafico_4 <- ggplot(base, aes(x = tamano, y = productividad_usd_ha,
                                fill = tamano)) +
   geom_boxplot(width = 0.6, outlier.alpha = 0.25, outlier.size = 0.7,
@@ -283,7 +323,7 @@ guardar_grafico(grafico_4, "04_productividad_por_tamano.png")
 # lineal EN LAS ESCALAS PSEUDOLOGARÍTMICAS, no una relación causal.
 # Se emplea 'sup_ha' en X, no 'superficie_transitoria_ha'.
 # Las marcas claras evitan cifras superpuestas en ambos ejes.
-message("Paso 9/11: gráfico 5, relación tamaño-productividad...")
+message("Paso 9/14: gráfico 5, relación tamaño-productividad...")
 grafico_5 <- ggplot(base, aes(x = sup_ha, y = productividad_usd_ha)) +
   geom_point(colour = color_general, alpha = 0.20, size = 1.1) +
   geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
@@ -305,7 +345,7 @@ guardar_grafico(grafico_5, "05_relacion_tamano_productividad.png",
 # PASO 10. GRÁFICO 6: PRODUCTIVIDAD MEDIANA POR TAMAÑO ----------------------
 # La mediana es el valor central de cada categoría y suele ser menos
 # sensible a valores muy grandes o pequeños que el promedio.
-message("Paso 10/11: gráfico 6, productividad mediana por tamaño...")
+message("Paso 10/14: gráfico 6, productividad mediana por tamaño...")
 medianas <- base %>%
   group_by(tamano) %>%
   summarise(mediana_usd_ha = median(productividad_usd_ha), .groups = "drop")
@@ -330,7 +370,7 @@ guardar_grafico(grafico_6, "06_productividad_mediana.png")
 # Las once columnas guardan el valor monetario de cada grupo por identificador.
 # Se suman por tamaño y se obtiene el porcentaje de cada grupo dentro del
 # valor TOTAL de la categoría. No se calcula productividad por grupo.
-message("Paso 11/11: gráfico 7, composición de los 11 grupos...")
+message("Paso 11/14: gráfico 7, composición de los 11 grupos...")
 
 # Convierte un nombre de columna en una etiqueta para la leyenda.
 # Ejemplo: 'valor_leguminosas_tiernas_usd' -> 'Leguminosas tiernas'.
@@ -387,12 +427,159 @@ grafico_7 <- ggplot(composicion, aes(x = tamano, y = proporcion, fill = grupo)) 
 
 guardar_grafico(grafico_7, "07_composicion_grupos.png", ancho = 13, alto = 8.5)
 
+# PASO 12. GRÁFICO 8: NIVEL EDUCATIVO SEGÚN EL TAMAÑO -----------------------
+# Cuenta los cinco niveles educativos dentro de cada categoría de tamaño.
+# Las barras apiladas suman 100 % de las respuestas válidas de cada tamaño.
+# NA no significa ausencia de instrucción: el código 0 sí significa ninguna.
+# Los porcentajes pequeños (< 5 %) no se etiquetan para evitar superposiciones,
+# pero sus segmentos se conservan. Si no hay respuestas, se indica Sin datos.
+message("Paso 12/14: gráfico 8, nivel educativo por tamaño...")
+
+educacion <- base %>%
+  filter(!is.na(nivel_educativo)) %>%
+  mutate(educacion = factor(nivel_educativo,
+                            levels = 0:4,
+                            labels = c("Ninguna", "Primaria", "Secundaria",
+                                       "Superior", "Posgrado"))) %>%
+  count(tamano, educacion, name = "cantidad", .drop = FALSE) %>%
+  group_by(tamano) %>%
+  mutate(total_validos = sum(cantidad),
+         proporcion = if_else(total_validos > 0,
+                              cantidad / total_validos, NA_real_)) %>%
+  ungroup()
+
+validos_educacion <- faltantes_control %>%
+  transmute(tamano, total_validos = total_identificadores - sin_educacion)
+
+# Paleta ordenada de los niveles educativos y contraste de las etiquetas.
+colores_educacion <- c("Ninguna" = "#440154", "Primaria" = "#3B528B",
+                       "Secundaria" = "#21918C", "Superior" = "#5EC962",
+                       "Posgrado" = "#DCE319")
+colores_texto_educacion <- c("Ninguna" = "white", "Primaria" = "white",
+                             "Secundaria" = "black", "Superior" = "black",
+                             "Posgrado" = "black")
+
+# Se mantienen las tres categorías de tamaño aunque alguna no tenga datos.
+grafico_8 <- ggplot(filter(educacion, !is.na(proporcion)),
+                    aes(x = tamano, y = proporcion, fill = educacion)) +
+  geom_col(width = 0.7, colour = "white", linewidth = 0.2) +
+  geom_text(aes(label = if_else(proporcion >= 0.05,
+                                formato_porcentaje(proporcion), ""),
+                colour = educacion, group = educacion),
+            position = position_stack(vjust = 0.5), size = 3.5,
+            fontface = "bold", show.legend = FALSE) +
+  geom_text(data = filter(validos_educacion, total_validos == 0),
+            aes(x = tamano, y = 0.5, label = "Sin datos"),
+            inherit.aes = FALSE, colour = "#666666") +
+  scale_fill_manual(values = colores_educacion, drop = FALSE) +
+  scale_colour_manual(values = colores_texto_educacion, guide = "none") +
+  scale_x_discrete(limits = levels(base$tamano),
+                   labels = etiquetas_validos(validos_educacion)) +
+  scale_y_continuous(labels = formato_porcentaje,
+                     breaks = seq(0, 1, by = 0.25),
+                     expand = expansion(mult = c(0, 0.01))) +
+  coord_cartesian(ylim = c(0, 1)) +
+  guides(fill = guide_legend(nrow = 1, title = NULL)) +
+  labs(title = "Nivel educativo según la categoría de tamaño",
+       subtitle = "Distribución de los niveles de instrucción de la persona productora o responsable",
+       x = "Categoría de tamaño", y = "Porcentaje de identificadores",
+       fill = NULL,
+       caption = paste0(nota_control, "\nSe etiquetan los segmentos de 5 % o más.")) +
+  estilo
+
+guardar_grafico(grafico_8, "08_nivel_educativo_por_tamano.png")
+
+# PASO 13. GRÁFICO 9: USO DE RIEGO SEGÚN EL TAMAÑO --------------------------
+# Riego = 1 cuando al menos un cultivo analizado usa riego; no implica que
+# todos los cultivos lo usen. Riego = 0 cuando todos reportan que no lo usan.
+# Se divide el número de respuestas afirmativas entre las respuestas válidas
+# de cada tamaño. No se interpreta NA como No ni se mide superficie regada.
+message("Paso 13/14: gráfico 9, uso de riego por tamaño...")
+
+riego_tamano <- base %>%
+  group_by(tamano, .drop = FALSE) %>%
+  summarise(total_identificadores = n(),
+            total_validos = sum(!is.na(riego)),
+            utilizan_riego = sum(riego == 1, na.rm = TRUE),
+            no_utilizan_riego = sum(riego == 0, na.rm = TRUE),
+            datos_faltantes = sum(is.na(riego)),
+            .groups = "drop") %>%
+  mutate(proporcion = if_else(total_validos > 0,
+                              utilizan_riego / total_validos, NA_real_))
+
+# Las etiquetas indican el porcentaje y el eje X muestra el n válido.
+# Se deja espacio por encima de 100 % solo para las etiquetas de las barras.
+grafico_9 <- ggplot(filter(riego_tamano, !is.na(proporcion)),
+                    aes(x = tamano, y = proporcion, fill = tamano)) +
+  geom_col(width = 0.65, show.legend = FALSE) +
+  geom_text(aes(label = formato_porcentaje(proporcion)),
+            vjust = -0.5, size = 4, fontface = "bold") +
+  geom_text(data = filter(riego_tamano, total_validos == 0),
+            aes(x = tamano, y = 0.5, label = "Sin datos"),
+            inherit.aes = FALSE, colour = "#666666") +
+  scale_fill_manual(values = colores_tamano) +
+  scale_x_discrete(limits = levels(base$tamano),
+                   labels = etiquetas_validos(riego_tamano)) +
+  scale_y_continuous(labels = formato_porcentaje,
+                     breaks = seq(0, 1, by = 0.25),
+                     expand = expansion(mult = c(0, 0.08))) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(title = "Uso de riego según la categoría de tamaño",
+       subtitle = "Uso de riego en al menos uno de los cultivos analizados",
+       x = "Categoría de tamaño", y = "Porcentaje que utiliza riego",
+       caption = nota_control) +
+  estilo
+
+guardar_grafico(grafico_9, "09_uso_riego_por_tamano.png")
+
+# PASO 14. GRÁFICO 10: USO DE FERTILIZANTES SEGÚN EL TAMAÑO -----------------
+# Fertilizantes = 1 cuando al menos un cultivo analizado utiliza fertilizantes;
+# 0 cuando todos reportan que no los usan. No mide dosis ni superficie tratada.
+# El porcentaje se obtiene sobre las respuestas válidas de cada tamaño.
+# Se conservan los colores y la escala del gráfico de riego para compararlos.
+message("Paso 14/14: gráfico 10, uso de fertilizantes por tamaño...")
+
+fertilizantes_tamano <- base %>%
+  group_by(tamano, .drop = FALSE) %>%
+  summarise(total_identificadores = n(),
+            total_validos = sum(!is.na(fertilizantes)),
+            utilizan_fertilizantes = sum(fertilizantes == 1, na.rm = TRUE),
+            no_utilizan_fertilizantes = sum(fertilizantes == 0, na.rm = TRUE),
+            datos_faltantes = sum(is.na(fertilizantes)),
+            .groups = "drop") %>%
+  mutate(proporcion = if_else(total_validos > 0,
+                              utilizan_fertilizantes / total_validos, NA_real_))
+
+grafico_10 <- ggplot(filter(fertilizantes_tamano, !is.na(proporcion)),
+                     aes(x = tamano, y = proporcion, fill = tamano)) +
+  geom_col(width = 0.65, show.legend = FALSE) +
+  geom_text(aes(label = formato_porcentaje(proporcion)),
+            vjust = -0.5, size = 4, fontface = "bold") +
+  geom_text(data = filter(fertilizantes_tamano, total_validos == 0),
+            aes(x = tamano, y = 0.5, label = "Sin datos"),
+            inherit.aes = FALSE, colour = "#666666") +
+  scale_fill_manual(values = colores_tamano) +
+  scale_x_discrete(limits = levels(base$tamano),
+                   labels = etiquetas_validos(fertilizantes_tamano)) +
+  scale_y_continuous(labels = formato_porcentaje,
+                     breaks = seq(0, 1, by = 0.25),
+                     expand = expansion(mult = c(0, 0.08))) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(title = "Uso de fertilizantes según la categoría de tamaño",
+       subtitle = "Uso de fertilizantes en al menos uno de los cultivos analizados",
+       x = "Categoría de tamaño", y = "Porcentaje que utiliza fertilizantes",
+       caption = nota_control) +
+  estilo
+
+guardar_grafico(grafico_10, "10_uso_fertilizantes_por_tamano.png")
+
 # RESUMEN FINAL -------------------------------------------------------------
-# Si llega aquí, se guardaron los siete gráficos con los mismos datos de entrada.
+# Si llega aquí, se guardaron los diez gráficos con los mismos datos de entrada.
 cat("\nSCRIPT 03 TERMINADO CORRECTAMENTE\n")
 cat("Base leída: ", archivo_base, "\n", sep = "")
 cat("Identificadores utilizados: ", nrow(base), "\n", sep = "")
 cat("Grupos de productos: ", length(columnas_grupos), "\n", sep = "")
-cat("Gráficos guardados: 7\n")
+cat("Variables de control: 3\n")
+cat("Gráficos guardados: 10\n")
 cat("Carpeta de salida: ", carpeta_graficos, "\n", sep = "")
 # No se sobrescribe ni modifica la base final del script 02.

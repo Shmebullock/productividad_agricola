@@ -8,13 +8,15 @@
 # 3. Suma el valor de los cultivos de cada identificador.
 # 4. Separa ese valor según los 11 grupos del catálogo de precios.
 # 5. Clasifica los identificadores por tamaño y calcula la productividad.
-# 6. Comprueba los resultados y guarda una fila por identificador.
+# 6. Incorpora el nivel educativo y agrupa el uso de riego y fertilizantes.
+# 7. Comprueba los resultados y guarda una fila por identificador.
 #
 # IMPORTANTE:
 # - No modifica las exclusiones ni vuelve a depurar los cultivos.
 # - Identificador representa un cuestionario de la base; no se supone que
 #   cada identificador sea necesariamente una UPA completa.
 # - Mantiene el cálculo de superficie y productividad del script 02 original.
+# - Los datos faltantes de las tres variables de control no generan exclusiones.
 # - Los gráficos y modelos estadísticos se harán después, en el script 03.
 #
 # ARCHIVOS NECESARIOS:
@@ -110,17 +112,20 @@ comprobar(all(file.exists(archivos_necesarios)),
 
 # PASO 2. LEER LA BASE 1 Y LOS DATOS ORIGINALES DE SUPERFICIE --------------
 # La base 1 contiene un registro por cultivo válido. Aquí no se eliminan
-# registros adicionales. Solo se recuperan los terrenos de los datos crudos.
+# registros adicionales. Se recuperan los terrenos y la instrucción formal
+# de los datos crudos. Riego y fertilizantes ya vienen recodificados (0/1)
+# desde el script 01; aquí se leen como texto para comprobar sus códigos.
 message("Paso 2/8: leyendo cultivos y superficies...")
 cultivos <- read_csv(
   archivo_cultivos,
   col_types = cols(.default = col_guess(), Identificador = col_character(),
-                   ct_numt = col_character(), ct_numl = col_character()),
+                   ct_numt = col_character(), ct_numl = col_character(),
+                   riego = col_character(), fertilizantes = col_character()),
   show_col_types = FALSE
 )
 
 columnas_base1 <- c("Identificador", "rc_clacul", "grupo_producto",
-                    "valor_cultivo_usd")
+                    "valor_cultivo_usd", "riego", "fertilizantes")
 faltan_base1 <- setdiff(columnas_base1, names(cultivos))
 comprobar(length(faltan_base1) == 0,
          paste0("Faltan columnas de la base 1: ",
@@ -134,6 +139,18 @@ comprobar(!anyNA(cultivos$Identificador) &&
             !anyNA(cultivos$grupo_producto) &&
             all(stringr::str_trim(cultivos$grupo_producto) != ""),
          "Hay identificadores, valores de cultivos o grupos vacíos en la base 1.")
+
+# Solo se admiten 0, 1 y NA en las variables recodificadas del script 01.
+# Se convierten a enteros después de comprobarlas; NA no equivale a 0.
+for (variable in c("riego", "fertilizantes")) {
+  x <- cultivos[[variable]]
+  desconocidos <- unique(x[!is.na(x) & !(x %in% c("0", "1"))])
+  comprobar(length(desconocidos) == 0,
+           paste0("Códigos no reconocidos en ", variable, " de la base 1: ",
+                  paste(desconocidos, collapse = ", "),
+                  ". Revise el script 01 antes de continuar."))
+  cultivos[[variable]] <- as.integer(x)
+}
 
 # Los CSV originales del INEC usan punto y coma como separador y coma decimal.
 # Se leen únicamente las columnas necesarias para este script.
@@ -149,13 +166,30 @@ su <- read_delim(
                         su_k202ha = col_double(), su_categoria = col_character()),
   show_col_types = FALSE
 )
+# Se identifica únicamente la columna instrucción (con o sin tilde),
+# leyendo primero los encabezados. Se conserva su contenido como texto
+# porque el CSV puede contener los nombres de categorías en vez de códigos.
+encabezados_cg <- names(read_delim(
+  archivo_cg, delim = ";", locale = loc_inec, n_max = 0,
+  col_types = cols(.default = col_character()), show_col_types = FALSE
+))
+columna_educacion <- encabezados_cg[
+  str_to_lower(str_trim(encabezados_cg), locale = "es") %in%
+    c("instrucción", "instruccion")
+]
+comprobar(length(columna_educacion) == 1,
+         "No se encontró una única columna 'instrucción' o 'instruccion' en CG.")
+
+tipos_cg <- cols_only(Identificador = col_character(),
+                     ual_prov = col_guess(), sup_ha = col_double(),
+                     grupo1 = col_guess())
+tipos_cg$cols[[columna_educacion]] <- col_character()
 cg <- read_delim(
   archivo_cg, delim = ";", locale = loc_inec,
-  col_types = cols_only(Identificador = col_character(),
-                        ual_prov = col_guess(), sup_ha = col_double(),
-                        grupo1 = col_guess()),
-  show_col_types = FALSE
+  col_types = tipos_cg, show_col_types = FALSE
 )
+# Unifica el nombre de esa columna dentro de R, sin alterar el CSV original.
+cg <- cg %>% rename(instruccion = all_of(columna_educacion))
 
 # Mantiene los controles de tamaño de las tres bases originales ESPAC 2025.
 comprobar(nrow(ct) == 13666 && nrow(su) == 84538 && nrow(cg) == 38228,
@@ -203,7 +237,18 @@ superficies_ct <- terrenos_ct %>%
 # PASO 4. SUMAR EL VALOR DE LOS CULTIVOS POR IDENTIFICADOR ------------------
 # Se usa el valor_cultivo_usd que YA calculó el script 01.
 # Aquí NO se multiplican los precios ni los factores otra vez.
-message("Paso 4/8: sumando el valor de los cultivos...")
+# Se agrupan también las dos prácticas agrícolas de los cultivos válidos.
+# 1: al menos un registro utiliza la práctica, aunque haya otros con NA.
+# 0: todos los registros tienen respuesta negativa (sin datos faltantes).
+# NA: no hay ningún "Sí" y falta al menos una respuesta.
+# El valor 1 no significa que todos los cultivos utilicen la práctica.
+agrupar_uso <- function(x) {
+  if (any(x == 1L, na.rm = TRUE)) return(1L)
+  if (length(x) > 0 && all(!is.na(x) & x == 0L)) return(0L)
+  NA_integer_
+}
+
+message("Paso 4/8: sumando el valor de los cultivos y agrupando prácticas...")
 valores <- cultivos %>%
   group_by(Identificador) %>%
   summarise(
@@ -211,6 +256,8 @@ valores <- cultivos %>%
     numero_registros_cultivo = n(),
     numero_cultivos = n_distinct(rc_clacul),
     numero_grupos_producto = n_distinct(grupo_producto),
+    riego = agrupar_uso(riego),
+    fertilizantes = agrupar_uso(fertilizantes),
     .groups = "drop"
   )
 # El nombre histórico 'valor_total_explotacion_usd' se conserva para que los
@@ -295,16 +342,49 @@ valores_por_grupo <- valores_por_grupo %>%
   select(Identificador, all_of(columnas_grupos))
 
 # PASO 6. FORMAR LA BASE FINAL Y CALCULAR PRODUCTIVIDAD --------------------
-# Una fila por identificador: sus superficies, valor total y los 11 grupos.
+# Una fila por identificador: sus superficies, valor total, los 11 grupos
+# y las tres variables de control. La educación se incorpora mediante la
+# misma unión con CG que ya se utilizaba para obtener la superficie total.
+#
+# Instrucción formal: 7 (ninguna) -> 0; 1 a 4 conservan su categoría.
+# 9 (no informa) y los datos vacíos se mantienen como NA.
+# Se aceptan tanto los códigos originales como sus etiquetas de texto.
+# No se asignan categorías a respuestas no reconocidas.
+recodificar_educacion <- function(x) {
+  x <- str_to_upper(str_squish(as.character(x)), locale = "es")
+  x <- chartr("ÁÉÍÓÚÜ", "AEIOUU", x)
+  x <- na_if(x, "")
+  x <- na_if(x, "NA")
+  permitidos <- c("7", "NINGUNA", "1", "PRIMARIA", "2", "SECUNDARIA",
+                  "3", "SUPERIOR", "4", "POSGRADO", "POSTGRADO",
+                  "9", "NO INFORMA")
+  desconocidos <- unique(x[!is.na(x) & !(x %in% permitidos)])
+  comprobar(length(desconocidos) == 0,
+           paste0("Códigos o etiquetas no reconocidos en instruccion: ",
+                  paste(desconocidos, collapse = ", "),
+                  ". Revise el diccionario antes de continuar."))
+  case_when(
+    x %in% c("7", "NINGUNA") ~ 0L,
+    x %in% c("1", "PRIMARIA") ~ 1L,
+    x %in% c("2", "SECUNDARIA") ~ 2L,
+    x %in% c("3", "SUPERIOR") ~ 3L,
+    x %in% c("4", "POSGRADO", "POSTGRADO") ~ 4L,
+    TRUE ~ NA_integer_
+  )
+}
+
 message("Paso 6/8: formando la base final y calculando productividad...")
 base2 <- valores %>%
-  left_join(cg %>% select(Identificador, ual_prov, sup_ha, grupo1),
+  left_join(cg %>% select(Identificador, ual_prov, sup_ha, grupo1,
+                         instruccion),
             by = "Identificador", relationship = "one-to-one") %>%
   left_join(superficies_ct, by = "Identificador",
             relationship = "one-to-one") %>%
   left_join(valores_por_grupo, by = "Identificador",
             relationship = "one-to-one") %>%
   mutate(
+    # Nivel educativo de la persona productora o responsable (categórico).
+    nivel_educativo = recodificar_educacion(instruccion),
     # Tamaño según la superficie TOTAL del cuestionario (sup_ha).
     # Pequeña: >0 a 10 ha; mediana: >10 a 50 ha; grande: >50 ha.
     categoria_tamano = case_when(
@@ -332,7 +412,9 @@ base2 <- valores %>%
     numero_terrenos_ct, numero_registros_cultivo, numero_cultivos,
     valor_total_explotacion_usd, productividad_usd_ha,
     categoria_tamano, codigo_tamano, grupo1,
-    numero_grupos_producto, all_of(columnas_grupos)
+    numero_grupos_producto, all_of(columnas_grupos),
+    # Variables de control, al final para conservar el orden anterior.
+    nivel_educativo, riego, fertilizantes
   )
 
 # PASO 7. COMPROBAR LOS RESULTADOS -----------------------------------------
@@ -360,9 +442,20 @@ suma_grupos <- rowSums(as.matrix(base2[, columnas_grupos, drop = FALSE]))
 comprobar(all(abs(suma_grupos - base2$valor_total_explotacion_usd) < 0.011),
          "Los valores por grupo no coinciden con el valor total de cultivos.")
 
+# Se comprueban los códigos de las tres variables de control. Los NA son
+# válidos como datos faltantes: no se eliminan filas ni se imputan valores.
+comprobar(all(is.na(base2$nivel_educativo) |
+                base2$nivel_educativo %in% 0:4),
+         "Hay códigos no válidos en nivel_educativo.")
+comprobar(all(is.na(base2$riego) | base2$riego %in% c(0L, 1L)) &&
+            all(is.na(base2$fertilizantes) |
+                  base2$fertilizantes %in% c(0L, 1L)),
+         "Hay códigos no válidos en riego o fertilizantes.")
+
 # PASO 8. GUARDAR LA BASE FINAL --------------------------------------------
 # Esta es la base de UNA FILA POR IDENTIFICADOR que usará el script 03.
 # No sustituye a la base 1: aquella conserva cada cultivo individual.
+# Las tres variables de control se guardan al final; NA se exporta vacío.
 message("Paso 8/8: guardando la base final...")
 archivo_final <- file.path(carpeta_salida, "02_base_unidades_limpia.csv")
 write_csv(base2, archivo_final, na = "")
@@ -372,6 +465,13 @@ cat("Identificadores en la base final:", nrow(base2), "\n")
 cat("Grupos del catálogo incorporados:", length(columnas_grupos), "\n")
 cat("Categorías de tamaño:\n")
 print(table(base2$categoria_tamano))
+# Frecuencias de las nuevas variables, incluyendo los datos faltantes.
+cat("Nivel educativo (0 a 4):\n")
+print(table(base2$nivel_educativo, useNA = "always"))
+cat("Uso de riego (0 = No, 1 = Sí):\n")
+print(table(base2$riego, useNA = "always"))
+cat("Uso de fertilizantes (0 = No, 1 = Sí):\n")
+print(table(base2$fertilizantes, useNA = "always"))
 cat("Archivo final:", archivo_final, "\n")
 # NOTA: no sumar su_k202ha por cada fila de cultivo; un terreno puede
 # aparecer en varios cultivos y debe contarse una sola vez por identificador.

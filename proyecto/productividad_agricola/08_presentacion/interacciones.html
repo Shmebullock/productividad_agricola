@@ -1,0 +1,17 @@
+<script>
+(() => {
+  const overlay = document.createElement('div');
+  overlay.id = 'image-overlay'; overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-label','Imagen ampliada');
+  overlay.innerHTML = '<button type="button" aria-label="Cerrar imagen ampliada">Cerrar ×</button><img alt="">';
+  document.body.appendChild(overlay);
+  const large = overlay.querySelector('img');
+  let previous = null;
+  const close = () => { overlay.classList.remove('open','expanded'); if(previous) previous.focus(); };
+  const open = img => { previous=img; large.src=img.currentSrc||img.src; large.alt=img.alt; overlay.classList.add('open'); overlay.querySelector('button').focus(); };
+  overlay.querySelector('button').addEventListener('click',close);
+  large.addEventListener('click',e=>{e.stopPropagation();overlay.classList.toggle('expanded');});
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  document.addEventListener('click', e=>{const img=e.target.closest('img.zoomable');if(img){e.preventDefault();open(img);}});
+  document.addEventListener('keydown',e=>{if(overlay.classList.contains('open')){if(e.key==='Escape')close(); e.stopImmediatePropagation();if(e.key==='Escape'||e.key.startsWith('Arrow')||e.key===' ')e.preventDefault();} else if((e.key==='Enter'||e.key===' ')&&document.activeElement?.matches('img.zoomable')){e.preventDefault();e.stopImmediatePropagation();open(document.activeElement);}},true);
+})();
+</script>

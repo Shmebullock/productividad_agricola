@@ -1,0 +1,5 @@
+project:
+  type: default
+  render:
+    - presentacion.qmd
+lang: es

@@ -43,3 +43,33 @@ Las siguientes figuras fueron generadas en R a partir de la base final construid
 ![Composición del valor agrícola por grupo y tamaño. Participación porcentual del valor estimado de los once grupos de productos dentro de cada categoría de tamaño.](../04_graficos/07_composicion_grupos.png){#fig-grafico-07 width="100%"}
 
 *Nota.* Participación porcentual del valor estimado de los once grupos de productos dentro de cada categoría de tamaño.
+
+## 8. Nivel educativo según la categoría de tamaño
+
+![Nivel educativo según la categoría de tamaño. Distribución porcentual de los niveles de instrucción de la persona productora o responsable.](../04_graficos/08_nivel_educativo_por_tamano.png){#fig-grafico-08 width="100%"}
+
+*Nota.* Distribución porcentual de los niveles de instrucción dentro de cada categoría de tamaño, calculada sobre las respuestas válidas. Se etiquetan los segmentos de 5 % o más. Los datos faltantes no se interpretan como ausencia de instrucción.
+
+## 9. Uso de riego según la categoría de tamaño
+
+![Uso de riego según la categoría de tamaño. Porcentaje de identificadores que utilizan riego en al menos uno de los cultivos analizados.](../04_graficos/09_uso_riego_por_tamano.png){#fig-grafico-09 width="100%"}
+
+*Nota.* Porcentaje de identificadores que utilizan riego en al menos uno de los cultivos analizados: 35,4 % en la categoría pequeña, 32,3 % en la mediana y 41,2 % en la grande. Los porcentajes se calculan sobre las respuestas válidas de cada categoría y no representan la proporción de superficie regada.
+
+## 10. Uso de fertilizantes según la categoría de tamaño
+
+![Uso de fertilizantes según la categoría de tamaño. Porcentaje de identificadores que utilizan fertilizantes en al menos uno de los cultivos analizados.](../04_graficos/10_uso_fertilizantes_por_tamano.png){#fig-grafico-10 width="100%"}
+
+*Nota.* Porcentaje de identificadores que utilizan fertilizantes en al menos uno de los cultivos analizados: 79,6 % en la categoría pequeña, 85,5 % en la mediana y 88,0 % en la grande. Los porcentajes se calculan sobre las respuestas válidas de cada categoría y no representan la intensidad de fertilización.
+
+## 11. Estadísticos descriptivos generales
+
+![](../05_resultados/01_estadisticos_generales.png){width="100%" fig-alt="Tabla de estadísticos descriptivos generales de superficie total, superficie transitoria, valor bruto de producción y productividad económica."}
+
+*Nota.* Se presentan el número de observaciones válidas, la media, la mediana, la desviación estándar, el mínimo y el máximo de las cuatro variables cuantitativas para los 6.678 identificadores. La superficie transitoria comprende los terrenos transitorios y los barbechos seleccionados en el script 02. El valor bruto de producción es estimado y no equivale a ganancias. Los estadísticos se calculan sin ponderaciones muestrales.
+
+## 12. Estadísticos descriptivos según la categoría de tamaño
+
+![](../05_resultados/02_estadisticos_por_tamano.png){width="100%" fig-alt="Tabla de estadísticos descriptivos por categoría de tamaño y total, incluidos nivel educativo, uso de riego, uso de fertilizantes y datos faltantes."}
+
+*Nota.* Se comparan las frecuencias, la participación porcentual, la superficie media y los estadísticos de productividad económica entre las categorías pequeña, mediana y grande. Se incluyen los porcentajes de nivel educativo, uso de riego y uso de fertilizantes, calculados sobre las respuestas válidas de cada categoría. El uso de riego y fertilizantes indica la aplicación de la práctica en al menos uno de los cultivos transitorios analizados. No se registran datos faltantes en las tres variables de control. La columna Total se calcula sobre toda la muestra, sin ponderaciones muestrales.

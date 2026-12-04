@@ -8,7 +8,8 @@
 # 3. Aplica las exclusiones y los filtros ya definidos en la investigación.
 # 4. Incorpora el nuevo catálogo de precios de la hoja "Productos".
 # 5. Calcula el valor de cada registro: toneladas × precio ajustado (USD/t).
-# 6. Comprueba los resultados y guarda la primera base procesada.
+# 6. Recodifica el uso de riego y fertilizantes por registro de cultivo.
+# 7. Comprueba los resultados y guarda la primera base procesada.
 #
 # CARPETAS QUE DEBEN EXISTIR EN EL REPOSITORIO:
 # productividad_agricola/
@@ -111,6 +112,8 @@ comprobar <- function(condicion, mensaje) {
 # Identificador se lee como texto para conservar exactamente sus 17 dígitos.
 # ct_prod y ct_k511ha se leen como números, incluso cuando un decimal empieza
 # directamente con coma (por ejemplo, ",045").
+# ct_riego y ct_aferti se leen como texto para revisar sus códigos originales
+# sin convertir una respuesta no reconocida en un dato faltante al leer.
 message("Paso 2/9: leyendo las bases originales del INEC...")
 loc_inec <- locale(decimal_mark = ",", grouping_mark = ".", encoding = "UTF-8")
 
@@ -120,7 +123,8 @@ ct <- read_delim(
     .default = col_guess(), Identificador = col_character(),
     ct_numt = col_character(), ct_numl = col_character(),
     rc_clacul = col_character(), ct_prod = col_double(),
-    ct_k511ha = col_double(), ct_sehibrinter = col_double()
+    ct_k511ha = col_double(), ct_sehibrinter = col_double(),
+    ct_riego = col_character(), ct_aferti = col_character()
   ), show_col_types = FALSE
 )
 su <- read_delim(
@@ -134,6 +138,10 @@ cg <- read_delim(
   col_types = cols(.default = col_guess(), Identificador = col_character()),
   show_col_types = FALSE
 )
+
+# Verifica que existan las dos variables de control en la base de cultivos.
+comprobar(all(c("ct_riego", "ct_aferti") %in% names(ct)),
+         "Faltan ct_riego o ct_aferti en la base original de cultivos (CT).")
 
 # Se mantienen los controles definidos para las bases ESPAC 2025 originales.
 comprobar(nrow(ct) == 13666 && nrow(su) == 84538 && nrow(cg) == 38228,
@@ -327,11 +335,13 @@ if (any(diferencia > 0.02)) {
              collapse = ", "), call. = FALSE)
 }
 
-# PASO 7. INCORPORAR PRECIOS Y CALCULAR EL VALOR DE CADA CULTIVO -----------
+# PASO 7. INCORPORAR PRECIOS, CALCULAR EL VALOR Y RECODIFICAR CONTROLES ---
 # Empareja el nombre del cultivo ESPAC con el nombre del catálogo.
 # Verifica primero que no falten precios; ningún registro se elimina aquí.
 # Usa directamente el PRECIO AJUSTADO de la columna I del Excel.
-message("Paso 7/9: incorporando precios y calculando valores...")
+# También conserva el uso de riego y fertilizantes de cada registro de cultivo.
+# En este paso NO se agrupan las respuestas por Identificador.
+message("Paso 7/9: incorporando precios, calculando valores y recodificando controles...")
 ct_con_clave <- ct_elegible %>%
   mutate(clave_precio = clave_de_producto(rc_clacul))
 productos_sin_precio <- ct_con_clave %>%
@@ -341,9 +351,35 @@ comprobar(nrow(productos_sin_precio) == 0,
          paste0("Hay productos ESPAC sin precio en el Excel: ",
                 paste(productos_sin_precio$clave_precio, collapse = ", ")))
 
+# El diccionario ESPAC indica 1 = Sí y 2 = No para ambas variables,
+# pero el CSV original puede contener las etiquetas SI, SÍ y NO.
+# Se aceptan ambos formatos, sin distinguir mayúsculas ni espacios externos.
+# Se recodifica a 1 = Sí y 0 = No. Las respuestas vacías o NA permanecen
+# como NA; no se interpretan como No ni se eliminan registros por ese motivo.
+# Si aparece otro código, se detiene el proceso para revisar su significado.
+recodificar_uso <- function(x, variable) {
+  x <- str_to_upper(str_trim(as.character(x)), locale = "es")
+  x <- na_if(x, "")
+  x <- na_if(x, "NA")
+  desconocidos <- unique(x[!is.na(x) & !(x %in% c("1", "2", "SI", "SÍ", "NO"))])
+  comprobar(length(desconocidos) == 0,
+           paste0("Códigos no reconocidos en ", variable, ": ",
+                  paste(desconocidos, collapse = ", "),
+                  ". Revise el diccionario antes de continuar."))
+  case_when(
+    x %in% c("1", "SI", "SÍ") ~ 1L,
+    x %in% c("2", "NO") ~ 0L,
+    TRUE ~ NA_integer_
+  )
+}
+
 base1 <- ct_con_clave %>%
   left_join(precios, by = "clave_precio", relationship = "many-to-one") %>%
-  mutate(valor_cultivo_usd = round(ct_prod * precio_usd_ton, 2)) %>%
+  mutate(
+    valor_cultivo_usd = round(ct_prod * precio_usd_ton, 2),
+    riego = recodificar_uso(ct_riego, "ct_riego"),
+    fertilizantes = recodificar_uso(ct_aferti, "ct_aferti")
+  ) %>%
   select(
     # Identificación del cuestionario, terreno y registro de cultivo.
     Identificador, ct_numt, ct_numl, ct_nclavr, rc_clacul,
@@ -356,7 +392,9 @@ base1 <- ct_con_clave %>%
     precio_supermercado_usd, medida_precio, precio_referencia_usd_t,
     factor_grupo, precio_usd_ton,
     # Valor monetario de este registro de cultivo.
-    valor_cultivo_usd
+    valor_cultivo_usd,
+    # Uso de riego y fertilizantes por registro de cultivo (1, 0 o NA).
+    riego, fertilizantes
   )
 
 # PASO 8. COMPROBAR LOS RESULTADOS ANTES DE GUARDAR ------------------------
@@ -375,11 +413,23 @@ comprobar(all(base1$ct_prod > 0) && all(base1$ct_k511ha > 0),
 comprobar(nrow(base1) == nrow(ct_elegible),
          "La unión con precios aumentó o redujo la cantidad de registros.")
 
+# Las variables de control solo admiten 0, 1 o NA. Los NA son válidos y
+# no forman parte de los criterios de exclusión de la investigación.
+comprobar(all(is.na(base1$riego) | base1$riego %in% c(0L, 1L)),
+         "La variable riego contiene valores distintos de 0, 1 o NA.")
+comprobar(all(is.na(base1$fertilizantes) | base1$fertilizantes %in% c(0L, 1L)),
+         "La variable fertilizantes contiene valores distintos de 0, 1 o NA.")
+
 # PASO 9. GUARDAR EL ARCHIVO FINAL -----------------------------------------
 # Se crea la primera base con una fila por REGISTRO DE CULTIVO.
 # El script 02 reunirá los registros por Identificador para calcular la
 # productividad por hectárea: NO sumar aquí su_k202ha, porque la superficie
 # del mismo terreno puede aparecer repetida entre varios cultivos.
+# El script 02 también agrupará riego y fertilizantes por Identificador:
+# 1 si al menos un cultivo válido usa la práctica, 0 si todos responden No,
+# y NA cuando no exista información suficiente para determinar su uso.
+# La educación se incorporará desde características generales en el script 02.
+# Los NA de los controles se guardan como celdas vacías en el CSV.
 message("Paso 9/9: guardando los archivos...")
 write_csv(base1, file.path(carpeta_salida, "01_base_cultivos_limpia.csv"),
           na = "")
@@ -389,4 +439,9 @@ cat("Registros de cultivos:", nrow(base1), "\n")
 cat("Identificadores únicos:", n_distinct(base1$Identificador), "\n")
 cat("Grupos en el catálogo de precios:", n_distinct(precios$grupo_producto), "\n")
 cat("Identificadores excluidos por 'OTROS TRANSITORIOS':", nrow(ids_otros), "\n")
+# Muestra la distribución de cada control sin retirar datos faltantes.
+cat("Uso de riego por registro (0 = No, 1 = Sí):\n")
+print(table(base1$riego, useNA = "always"))
+cat("Uso de fertilizantes por registro (0 = No, 1 = Sí):\n")
+print(table(base1$fertilizantes, useNA = "always"))
 cat("Archivo final:", file.path(carpeta_salida, "01_base_cultivos_limpia.csv"), "\n")
